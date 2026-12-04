@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d3bdb">
+<title>Sound Native</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1030);--ink:light-dark(#10142e,#eef0ff);--muted:light-dark(#5a6083,#a8aed6);--blue:#1d3bdb;--blue2:light-dark(#e9edff,#1a2258);--sun:#ffd23f;--ok:light-dark(#0f8a4a,#4fd88f);--bad:light-dark(#d93a2b,#ff7b6b);--card:light-dark(#f5f6fc,#151a45);--line:light-dark(#dde1f2,#2a3170);--weak:light-dark(#9aa0bf,#6f76a6)}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",Tahoma,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:980px;margin:0 auto}
+header.band{background:var(--blue);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.sub{margin:6px 0 0;opacity:.9}
+.hstats{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.pill{background:#fff;color:#10142e;border-radius:14px;padding:8px 14px;text-align:center;font-weight:700;font-size:13px}
+.pill b{display:block;font-size:26px;line-height:1.1}
+.pill.sun{background:var(--sun)}
+.lang{font:inherit;font-weight:700;border:2px solid #fff;background:transparent;color:#fff;border-radius:14px;padding:8px 14px;cursor:pointer;min-height:44px}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.nav button{font:inherit;font-size:14px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer}
+.nav button.on{background:var(--sun);color:#10142e;border-color:var(--sun);font-weight:700}
+main.band{padding-bottom:110px}
+.panel{display:none}.panel.on{display:block}
+h2{font-size:clamp(24px,4vw,30px);line-height:1.15;margin:0 0 6px}
+h3{font-size:18px;margin:22px 0 8px}
+.hint{color:var(--muted);margin:0 0 14px}
+.ar{direction:rtl;text-align:right;color:var(--muted);font-size:15px}
+body:not(.show-ar) .ar{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:12px}
+.card h3{margin-top:0}
+.card.why{border-inline-start:5px solid var(--sun)}
+.card p{margin:4px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button.b{font:inherit;font-size:16px;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--blue);color:#fff;font-weight:500}
+button.b.alt{background:var(--blue2);color:var(--ink)}
+button.b.sun{background:var(--sun);color:#10142e}
+button.b.sm{font-size:14px;padding:7px 11px;min-height:40px}
+button.b:disabled{opacity:.4;cursor:default}
+button.b.rec{background:var(--bad);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.chips button{font:inherit;font-size:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer;min-height:40px}
+.chips button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.lcard{position:relative;font:inherit;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.lcard .num{font-size:13px;color:var(--muted)}
+.lcard b{font-size:17px}
+.lcard .ipa{color:var(--blue);font-weight:500}
+.lcard.done{border-color:var(--ok)}
+.lcard .tick{position:absolute;top:10px;right:12px;color:var(--ok);font-weight:700}
+.back{font:inherit;border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer;padding:6px 0;min-height:40px}
+.ipa{color:var(--blue);font-weight:500}
+.ex{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.ex-t{font-size:20px;font-weight:500}
+.sl{color:var(--bad);margin-top:2px}
+.sl b{font-weight:700}
+.st{font-weight:800;color:var(--blue)}
+.syl b{color:var(--blue);font-weight:800}
+.wk{color:var(--weak);font-style:italic}
+.lk{color:var(--bad);font-weight:700}
+.ps{color:var(--sun);font-weight:800;padding:0 4px;text-shadow:0 0 1px #8a6d00}
+.pw{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.pw-res{flex-basis:100%;font-size:18px}
+.w.g{color:var(--ok)}.w.r{color:var(--bad);text-decoration:underline wavy}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pair{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.pair button{flex:1;font:inherit;font-size:17px;border:0;background:var(--card);color:var(--ink);padding:10px 4px;cursor:pointer;min-height:44px}
+.pair button+button{border-left:1.5px solid var(--line)}
+.quiz{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opts button{font:inherit;font-size:17px;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--ink);cursor:pointer}
+.opts button.ok{border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts button.no{border-color:var(--bad);color:var(--bad)}
+.sylq{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sylq button{font:inherit;font-size:20px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 14px;cursor:pointer;min-height:48px}
+.sylq button.ok{border-color:var(--ok);color:var(--ok);font-weight:800}
+.sylq button.no{border-color:var(--bad);color:var(--bad)}
+.big{font-size:40px;font-weight:700;line-height:1}
+.msg{font-weight:500;margin:8px 0 0}.msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}
+.read{font-size:21px;line-height:2.05}
+.grp.now{background:color-mix(in srgb,var(--sun) 45%,transparent);border-radius:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.tile{font:inherit;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:110px}
+.tile .k{font-size:13px;font-weight:700;color:var(--blue);text-transform:none}
+.tile b{font-size:18px;line-height:1.25}
+.tile.done{border-color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stat b{display:block;font-size:28px;line-height:1.1}
+.stat span{color:var(--muted);font-size:14px}
+.tree{text-align:center;margin-top:6px}
+.root{display:inline-block;background:var(--blue);color:#fff;border-radius:14px;padding:10px 22px;font-size:24px;font-weight:700;cursor:pointer;border:0;font-family:inherit}
+.trunk{width:2px;height:16px;background:var(--line);margin:0 auto}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;border-top:2px solid var(--line);padding-top:12px}
+.form{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;font:inherit;color:var(--ink);text-align:center}
+.form .syl{display:block;font-size:19px}
+.form i{font-style:normal;font-size:12px;color:#fff;border-radius:999px;padding:1px 8px}
+input.t,textarea.t,select.t{font:inherit;font-size:17px;width:100%;padding:11px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.scene{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.scene .show{font-size:13px;font-weight:700;color:var(--blue)}
+.scene a,.set a{color:var(--blue);font-weight:700}
+.set label{display:block;font-weight:500;margin:12px 0 6px}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#10142e;color:#fff;border-radius:14px;padding:12px 16px;max-width:min(92vw,520px);z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:15px}
+ol.steps{margin:6px 0 0;padding-left:22px}
+@media(max-width:600px){.read{font-size:19px}.ex-t{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="hrow">
+    <div><h1>Sound Native</h1><p class="sub">Pronunciation and reading, the way natives really speak.</p><p class="sub ar" style="color:#dfe4ff">النطق والقراية زي ما الـ Native بيتكلم فعلاً.</p></div>
+    <div class="hstats"><div class="pill"><b id="xp">0</b>XP</div><div class="pill sun"><b id="streak">0</b>day streak</div><button class="lang" id="langBtn">عربي</button></div>
+  </div>
+  <nav class="nav" id="nav" aria-label="Sections"></nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+
+<section class="panel" id="p-today">
+  <h2>Today's practice</h2>
+  <p class="hint">About 15 minutes. Do them in order: ears first, then mouth.</p>
+  <p class="ar">حوالي ربع ساعة. امشي بالترتيب: الودن الأول، وبعدين البق.</p>
+  <div class="tiles" id="plan"></div>
+  <h3>Your progress</h3>
+  <div class="stats" id="stats"></div>
+</section>
+
+<section class="panel" id="p-sounds">
+  <h2>Sounds</h2>
+  <p class="hint">The English sounds Arabic speakers find hardest: where your tongue and lips go, and why we get them wrong.</p>
+  <p class="ar">أصوات الإنجليزي اللي بتصعب على العرب: اللسان والشفايف بيروحوا فين، وليه بنغلط فيها.</p>
+  <div id="sounds-list" class="lgrid"></div><div id="sounds-lesson" hidden></div>
+</section>
+
+<section class="panel" id="p-linking">
+  <h2>Linking: native secrets</h2>
+  <p class="hint">Natives don't say words one by one. They link, drop and merge sounds. Learn each secret, why it happens, then train your mouth.</p>
+  <p class="ar">الـ Native مش بيقول الكلام كلمة كلمة. بيربط، وبيبلع، وبيدمج الأصوات. اتعلمي كل سر، وليه بيحصل، وبعدين درّبي بقك.</p>
+  <div class="card" id="explainBox">
+    <h3>Explain any sentence (AI)</h3>
+    <p class="hint" style="margin:0">Type a sentence and see how a native would say it, and why.</p>
+    <p class="ar">اكتبي أي جملة وشوفي الـ Native بيقولها إزاي وليه.</p>
+    <div class="row"><input class="t" id="exIn" placeholder="e.g. What do you want to do about it?" style="flex:1 1 240px"><button class="b" id="exGo">Explain</button></div>
+    <div id="exOut"></div>
+  </div>
+  <div id="linking-list" class="lgrid" style="margin-top:16px"></div><div id="linking-lesson" hidden></div>
+</section>
+
+<section class="panel" id="p-stress">
+  <h2>Stress &amp; rhythm</h2>
+  <p class="hint">The beat of English. Strong syllables, weak syllables, pauses and the music of your voice.</p>
+  <p class="ar">إيقاع الإنجليزي: مقاطع قوية ومقاطع ضعيفة، ووقفات، ونغمة الصوت.</p>
+  <div id="stress-list" class="lgrid"></div><div id="stress-lesson" hidden></div>
+</section>
+
+<section class="panel" id="p-reading">
+  <h2>Read like a native</h2>
+  <p class="hint">Every text has a "native map": what links, what's stressed, what's weak, and where to pause.</p>
+  <p class="ar">كل نص ليه "خريطة Native": إيه اللي بيتربط، وإيه المضغوط، وإيه الضعيف، وفين الوقفة.</p>
+  <div class="chips" id="rdList"></div>
+  <div class="card">
+    <div class="chips" id="rdView"><button data-v="map" class="on">Native map</button><button data-v="plain">Normal text</button></div>
+    <div class="chips" id="rdSpeed"><button data-r="0.7">Slow</button><button data-r="0.95" class="on">Natural</button><button data-r="1.15">Fast</button></div>
+    <div class="read" id="rdText"></div>
+    <div class="legend" id="rdLegend"><span><b class="st">Bold</b> = stressed</span><span><span class="wk">grey</span> = weak</span><span><span class="lk">‿</span> = link</span><span><span class="ps">/</span> = short pause</span></div>
+    <p class="ar" id="rdAr"></p>
+    <div class="row"><button class="b" id="rdPlay">▶ Listen</button><button class="b alt" id="rdEcho">🔁 Echo: repeat each part</button><button class="b" id="rdCheck">🎙 Read aloud &amp; check</button></div>
+    <p class="msg" id="rdMsg"></p>
+    <h3>Record the whole text and compare</h3>
+    <div id="rdPw"></div>
+    <h3>Sounds like…</h3>
+    <div id="rdNotes"></div>
+  </div>
+  <div class="row"><button class="b sun" id="rdGen">✨ New text (AI)</button><span class="hint" id="rdGenMsg" style="margin:0"></span></div>
+</section>
+
+<section class="panel" id="p-families">
+  <h2>Word families</h2>
+  <p class="hint">Learn one word and get its whole family. Watch the stress: it often moves inside the family.</p>
+  <p class="ar">اتعلمي كلمة واحدة وخدي عيلتها كلها. وخلي بالك من الضغط: كتير بيتنقل جوه العيلة.</p>
+  <div class="card">
+    <b>Endings tell you the word type</b>
+    <p>-tion · -ment · -ness · -ity → <b style="color:#0f8a4a">noun</b> &nbsp; -ful · -ive · -ous · -al → <b style="color:#c2410c">adjective</b> &nbsp; -ly → <b style="color:#7c3aed">adverb</b> &nbsp; un- · dis- · im- · ir- · -less → <b style="color:#d93a2b">opposite</b></p>
+    <p class="ar">النهايات بتقولك نوع الكلمة: ‎-tion و ‎-ment اسم، ‎-ful و ‎-ive صفة، ‎-ly حال، و un- و dis- عكس.</p>
+    <p><b>Stress tip:</b> with -tion, -ic, -ity and -ian the stress jumps to the syllable just before the ending.</p>
+    <p class="ar">مع ‎-tion و ‎-ic و ‎-ity و ‎-ian الضغط بيتنقل للمقطع اللي قبل النهاية على طول.</p>
+  </div>
+  <div class="chips" id="wfList" style="margin-top:14px"></div>
+  <div class="card">
+    <div class="tree"><button class="root" id="wfRoot"></button><div class="trunk"></div></div>
+    <div class="forms" id="wfForms"></div>
+    <h3>Play: pick the right family member</h3>
+    <p class="hint" id="wfProg" style="margin:0"></p>
+    <div class="ex-t" id="wfQ" style="margin-top:6px"></div>
+    <div class="opts" id="wfOpts"></div>
+    <p class="msg" id="wfMsg"></p>
+    <div class="row"><button class="b" id="wfNext" hidden>Next →</button></div>
+  </div>
+</section>
+
+<section class="panel" id="p-voice">
+  <h2>Voice training</h2>
+  <p class="hint">Your voice is a muscle. Warm up, breathe, and record yourself. Hearing your own voice is how pronunciation coaches train people.</p>
+  <p class="ar">صوتك عضلة. سخّني، واتنفسي صح، وسجلي نفسك. إنك تسمعي صوتك هي الطريقة اللي مدربين النطق بيستخدموها.</p>
+  <div class="card">
+    <h3>1. Warm up (1 minute)</h3>
+    <ol class="steps">
+      <li>Lip trill: blow air through relaxed lips like a horse, "brrrr", for 10 seconds.</li>
+      <li>Big smile, then big "oo", 10 times. English needs more lip movement than Arabic.</li>
+      <li>Tongue out, then touch your top teeth, 10 times. This prepares your /θ/ and /ð/.</li>
+      <li>Yawn and sigh "haaah" to open your throat and relax your jaw.</li>
+    </ol>
+    <p class="ar">١. اعملي "برررر" بشفايفك زي الحصان ١٠ ثواني. ٢. ابتسامة كبيرة وبعدين "أووو" ١٠ مرات، لأن الإنجليزي محتاج حركة شفايف أكتر من العربي. ٣. طلّعي لسانك والمسي سنانك اللي فوق ١٠ مرات، ودي بتجهزك لـ th. ٤. اتثاوبي وقولي "هاااه" عشان تفتحي زورك وترخي فكك.</p>
+  </div>
+  <div class="card">
+    <h3>2. Breathe for speaking</h3>
+    <p>Breathe in through your nose for 4 seconds. Then speak on the out-breath. Take a small breath at every pause ( / ), not in the middle of a group of words.</p>
+    <p class="ar">خدي نفس من مناخيرك ٤ ثواني، واتكلمي وانتي بتطلّعي النفس. خدي نفس صغير عند كل وقفة ( / )، مش في نص الجملة.</p>
+  </div>
+  <div class="card">
+    <h3>3. Tongue twisters</h3>
+    <p class="hint" style="margin:0">Start slow and clear. Speed comes later.</p>
+    <p class="ar">ابدئي بالبطيء والواضح، والسرعة هتيجي بعدين.</p>
+    <div id="twisters"></div>
+  </div>
+  <div class="card">
+    <h3>4. Before &amp; after</h3>
+    <p>Record yourself reading this text once now. Record again every week and compare with your first day.</p>
+    <p class="ar">سجلي نفسك وانتي بتقري النص ده مرة دلوقتي. وسجلي تاني كل أسبوع وقارني بأول يوم.</p>
+    <p class="ex-t" id="baseText"></p>
+    <div class="row"><button class="b" id="baseRec">● Record now</button><button class="b alt" id="baseNative">▶ Native</button></div>
+    <div id="baseList"></div>
+  </div>
+</section>
+
+<section class="panel" id="p-scenes">
+  <h2>Suits &amp; The Office</h2>
+  <p class="hint">Real native speech. Work on one short scene properly instead of watching a whole episode.</p>
+  <p class="ar">كلام Native حقيقي. اشتغلي على مشهد قصير بجد، أحسن من إنك تتفرجي على حلقة كاملة وخلاص.</p>
+  <div class="card">
+    <h3>The scene method (10 minutes)</h3>
+    <ol class="steps">
+      <li>Watch with <b>no subtitles</b>. Guess what they're saying.</li>
+      <li>Watch with <b>English</b> subtitles.</li>
+      <li>Pick 2 or 3 lines you didn't catch and paste them below.</li>
+      <li><b>Shadow</b> each line 5 times: same speed, same music.</li>
+      <li>Watch again with no subtitles and notice the difference.</li>
+    </ol>
+    <p class="ar">١. اتفرجي من غير ترجمة وخمني. ٢. اتفرجي بترجمة إنجليزي. ٣. اختاري ٢ أو ٣ جمل مافهمتيهمش والصقيهم تحت. ٤. عيدي ورا كل جملة ٥ مرات بنفس السرعة والنغمة. ٥. اتفرجي تاني من غير ترجمة.</p>
+  </div>
+  <div class="lgrid" id="scList" style="margin-top:14px"></div>
+  <h3>Break down the lines (AI)</h3>
+  <p class="hint" style="margin:0">Paste lines from the scene. You'll see how they really sound, which secrets are used, and you can shadow them.</p>
+  <p class="ar">الصقي جمل من المشهد، وهتشوفي بتتسمع إزاي بجد، وأنهي أسرار مستخدمة فيها، وتعيديها.</p>
+  <div class="chips" id="scShow"><button class="on" data-s="Suits">Suits</button><button data-s="The Office">The Office</button><button data-s="another show or video">Other</button></div>
+  <textarea class="t" id="scIn" rows="4" placeholder="Paste the lines you heard here…"></textarea>
+  <div class="row"><button class="b sun" id="scGo">Break it down</button><span class="hint" id="scMsg" style="margin:0"></span></div>
+  <div id="scOut"></div>
+</section>
+
+<section class="panel" id="p-review">
+  <h2>Review</h2>
+  <p class="hint">Things you found hard come back just before you forget them.</p>
+  <p class="ar">الحاجات اللي صعبت عليكي بترجعلك قبل ما تنسيها على طول.</p>
+  <div class="card" id="rvCard"></div>
+</section>
+
+<section class="panel set" id="p-settings">
+  <h2>Settings</h2>
+  <div class="card">
+    <h3>🤖 AI (optional)</h3>
+    <p>All lessons, sounds, quizzes and recordings work without AI. AI only powers "Explain any sentence", new reading texts and the scene breakdown.</p>
+    <p class="ar">كل الدروس والأصوات والاختبارات والتسجيل شغالين من غير AI. الـAI بيتستخدم بس في "اشرحي أي جملة"، والنصوص الجديدة، وفك جمل المشاهد.</p>
+    <label for="aiP">Service</label>
+    <select class="t" id="aiP">
+      <option value="none">No AI</option>
+      <option value="gemini">Google Gemini (free key)</option>
+      <option value="groq">Groq (free key)</option>
+      <option value="openrouter">OpenRouter (free models)</option>
+      <option value="custom">Any OpenAI-compatible API</option>
+    </select>
+    <div id="aiHow" style="margin-top:8px"></div>
+    <div id="aiUrlBox" hidden><label for="aiUrl">Base URL</label><input class="t" id="aiUrl" placeholder="https://…/v1" autocomplete="off"></div>
+    <label for="aiKey">API key</label><input class="t" id="aiKey" type="password" autocomplete="off" placeholder="paste your free key">
+    <label for="aiModel">Model</label><input class="t" id="aiModel" autocomplete="off">
+    <div class="row"><button class="b" id="aiSave">Save &amp; test</button><span id="aiMsg"></span></div>
+    <p class="note">🔒 Your key stays on this phone and is only sent to the service you chose. Never share it.</p>
+    <p class="note ar">🔒 المفتاح بيتحفظ على موبايلك بس، وبيروح للخدمة اللي اخترتيها وبس. ماتبعتيهوش لحد.</p>
+  </div>
+  <div class="card">
+    <h3>🔊 Voice</h3>
+    <label for="vSel">English voice</label><select class="t" id="vSel"></select>
+    <div class="row"><button class="b alt" id="vTest">▶ Test voice</button></div>
+    <p class="note">Few voices? On Android: Settings → Text-to-speech → install English (US) and English (UK). Use Chrome for the microphone.</p>
+    <p class="note ar">لو الأصوات قليلة: على أندرويد افتحي الإعدادات، وبعدين "تحويل النص إلى كلام"، ونزّلي English (US) و English (UK). واستخدمي Chrome عشان المايك.</p>
+  </div>
+  <div class="card">
+    <h3>💾 Backup</h3>
+    <p>Your progress is saved on this phone. Download a backup before changing phones or clearing browser data.</p>
+    <p class="ar">تقدمك محفوظ على الموبايل ده. نزّلي نسخة قبل ما تغيري الموبايل أو تمسحي بيانات المتصفح.</p>
+    <div class="row"><button class="b alt" id="bkOut">⬇ Download backup</button><label class="b alt" style="display:inline-flex;align-items:center;cursor:pointer">⬆ Restore<input type="file" id="bkIn" accept=".json,application/json" hidden></label></div>
+    <p class="msg" id="bkMsg"></p>
+  </div>
+</section>
+
+</div></main>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DAY=864e5,today=()=>new Date().toISOString().slice(0,10);
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ================= CONTENT ================= */
+const SOUNDS=[
+ {t:"P vs B",ta:"الفرق بين P و B",ipa:"/p/ · /b/",
+  how:["Close your lips, build up air, then open them. /p/ is only air, with a small puff you can feel on your hand. /b/ uses your voice: put your fingers on your throat and feel the buzz.","اقفلي شفايفك، وخلي الهوا يتجمع، وبعدين افتحيهم. /p/ هوا بس، وبيطلع معاه نفخة صغيرة تحسيها على إيدك. /b/ فيها صوت: حطي صوابعك على رقبتك وهتحسي برعشة."],
+  why:["Arabic has no /p/, so the brain swaps it for /b/. 'Pepsi' becomes 'Bebsi', and 'park' sounds like 'bark'.","العربي مفيهوش p، فالمخ بيبدلها بـ b لوحده. عشان كده Pepsi بتطلع \"بيبسي\"، وpark (يركن) بتتسمع bark (ينبح)."],
+  tip:["Hold a tissue in front of your mouth. It should move on /p/, not on /b/.","امسكي منديل قدام بقك: لازم يتحرك مع /p/ وما يتحركش مع /b/."],
+  pairs:[["pen","Ben"],["pack","back"],["pear","bear"],["park","bark"],["cap","cab"],["rope","robe"]],
+  ex:[["Please pass the paper."],["Put the big bag on the bed."],["People pay for parking."]],quiz:"pairs"},
+ {t:"F vs V",ta:"الفرق بين F و V",ipa:"/f/ · /v/",
+  how:["Your top teeth gently touch your bottom lip. Push air through. /f/ is only air; /v/ adds your voice, so it buzzes.","سنانك اللي فوق بتلمس شفتك التحتانية بالراحة، وتطلّعي هوا. /f/ هوا بس، و/v/ معاها صوت فبتزن."],
+  why:["Egyptian Arabic has /f/ but no /v/, so 'very' becomes 'fery' and 'van' sounds like 'fan'.","العامية المصرية فيها /f/ بس مفيهاش /v/، فـ very بتطلع \"فيري\" وvan بتتسمع fan."],
+  tip:["Make /v/ buzz like a bee: vvvvv. If there's no buzz, it's an /f/.","خلي /v/ تزن زي النحلة: ڤڤڤڤ. لو مفيش زن تبقى /f/."],
+  pairs:[["fan","van"],["fine","vine"],["few","view"],["safe","save"],["leaf","leave"],["ferry","very"]],
+  ex:[["I have a very nice view."],["Five vans are leaving."],["Every evening I visit my family."]],quiz:"pairs"},
+ {t:"TH in think",ta:"الـ th اللي في think",ipa:"/θ/",
+  how:["Put the tip of your tongue lightly between your teeth and blow air out. No voice.","حطي طرف لسانك بالراحة بين سنانك وطلّعي هوا، من غير صوت."],
+  why:["Egyptians usually change it to /s/ (sink) or /t/ (tink). You already know this sound: it's ث in Fusha!","المصريين غالباً بيقولوها س أو ت. وانتي أصلاً عارفة الصوت ده: ده حرف الثاء في الفصحى!"],
+  tip:["Use a mirror: you should see the tip of your tongue.","بصي في المراية: لازم تشوفي طرف لسانك."],
+  pairs:[["think","sink"],["thank","tank"],["three","tree"],["thick","sick"],["path","pass"],["mouth","mouse"]],
+  ex:[["Thank you for the three things."],["I think it's Thursday."],["Both of them are healthy."]],quiz:"pairs"},
+ {t:"TH in this",ta:"الـ th اللي في this",ipa:"/ð/",
+  how:["Same tongue position as /θ/, but add your voice. Feel the buzz on your tongue.","نفس مكان اللسان بتاع /θ/، بس ضيفي صوت. هتحسي برعشة على لسانك."],
+  why:["Egyptians change it to /d/ or /z/, so 'this' becomes 'dis' or 'zis'. It's ذ in Fusha.","المصريين بيقولوها د أو ز، فـ this بتطلع \"دِس\" أو \"زِس\". ده حرف الذال في الفصحى."],
+  tip:["The, this, that, they, there, then: these tiny words are everywhere. Fix them and you instantly sound better.","the و this و that و they و there و then موجودين في كل جملة تقريباً. لو ظبطتيهم هتفرق على طول."],
+  pairs:[["then","den"],["they","day"],["those","doze"],["breathe","breeze"],["though","dough"]],
+  ex:[["This is the other one."],["They're with their brother."],["Is that the weather there?"]],quiz:"pairs"},
+ {t:"Short i vs long ee",ta:"الـ i القصيرة والـ ee الطويلة",ipa:"/ɪ/ · /iː/",
+  how:["/iː/ (sheep) is long, with lips spread like a smile. /ɪ/ (ship) is short and relaxed, with the mouth a little more open.","/iː/ (sheep) طويلة والشفايف مفرودة زي الابتسامة. /ɪ/ (ship) قصيرة ومرتاحة، والبق مفتوح أكتر شوية."],
+  why:["Many learners make every 'i' long, so 'live' sounds like 'leave' and 'ship' like 'sheep'.","ناس كتير بيقولوا كل i طويلة، فـ live بتتسمع leave، وship (مركب) بتتسمع sheep (خروف)."],
+  tip:["Short /ɪ/ is lazy and quick. Don't smile on it.","الـ /ɪ/ القصيرة كسلانة وسريعة، فماتبتسميش وانتي بتقوليها."],
+  pairs:[["ship","sheep"],["live","leave"],["fill","feel"],["sit","seat"],["chip","cheap"],["it","eat"]],
+  ex:[["Is this seat free?"],["Please fill it in."],["He lives in a big city."]],quiz:"pairs"},
+ {t:"cat vs cut",ta:"الفرق بين cat و cut",ipa:"/æ/ · /ʌ/",
+  how:["/æ/ (cat): open your mouth wide, drop your jaw, tongue low and forward. /ʌ/ (cut): a short, relaxed 'uh' in the middle of your mouth.","/æ/ (cat): افتحي بقك كويس ونزّلي فكك، واللسان واطي ولقدام. /ʌ/ (cut): \"أه\" قصيرة ومرتاحة في نص البق."],
+  why:["Arabic has one 'a' sound, so cat, cut and cart can all come out the same.","العربي فيه صوت فتحة واحد، فـ cat و cut و cart ممكن يطلعوا شبه بعض."],
+  tip:["For /æ/, drop your jaw more than feels normal.","مع /æ/ نزّلي فكك أكتر من اللي متعودة عليه."],
+  pairs:[["cat","cut"],["bag","bug"],["cap","cup"],["ran","run"],["match","much"],["hat","hut"]],
+  ex:[["That black cat is fat."],["Come and have some fun."],["I ran, but I didn't run fast."]],quiz:"pairs"},
+ {t:"full vs fool",ta:"الفرق بين full و fool",ipa:"/ʊ/ · /uː/",
+  how:["/uː/ (food) is long, with round lips pushed forward. /ʊ/ (book) is short and relaxed, lips only a little round.","/uː/ (food) طويلة والشفايف مدورة ولقدام. /ʊ/ (book) قصيرة ومرتاحة والشفايف مدورة شوية بس."],
+  why:["Learners often make every 'oo' long, so 'full' sounds like 'fool' and 'look' like 'Luke'.","ناس كتير بيقولوا كل oo طويلة، فـ full بتتسمع fool (أهبل)."],
+  tip:["Words with oo + k (book, look, cook) and good, foot, could, should, would are short.","الكلمات اللي فيها oo وبعدها k (book و look و cook)، وكمان good و foot و could و should و would، قصيرة."],
+  pairs:[["full","fool"],["pull","pool"],["look","Luke"]],
+  ex:[["Could you look at the good book?"],["The pool is full."],["You should choose the blue shoes."]],quiz:"pairs"},
+ {t:"The schwa",ta:"صوت الـ schwa",ipa:"/ə/",
+  how:["/ə/ is a tiny, lazy 'uh'. Relax your whole mouth and don't move anything. It's the most common sound in English.","/ə/ \"أه\" صغيرة جداً وكسلانة. رخّي بقك كله وماتحركيش حاجة. ده أكتر صوت متكرر في الإنجليزي."],
+  why:["Unstressed vowels almost always become /ə/: about = əBOUT, banana = bəNAnə. If you say every vowel clearly, you sound robotic and natives hear the wrong stress.","الحروف المتحركة اللي مش عليها ضغط بتبقى /ə/ تقريباً دايماً. لو نطقتي كل حرف بوضوح هتبانى زي الروبوت، والـ Native هيسمع الضغط في مكان غلط."],
+  tip:["Look for the schwa in small words too: a, the, to, of, and, can.","دوري على الـ schwa في الكلمات الصغيرة كمان: a و the و to و of و and و can."],
+  ex:[["about","ə-BOUT"],["banana","bə-NA-nə"],["today","tə-DAY"],["problem","PRO-bləm"],["police","pə-LICE"],["Can you open the window?","kən yə O-pən thə WIN-də?"]],quiz:"none"},
+ {t:"The American R",ta:"الـ R الأمريكي",ipa:"/r/",
+  how:["Pull your tongue back and curl the tip up a little. The tip must NOT touch the roof of your mouth, and it never trills.","اسحبي لسانك لورا وارفعي طرفه شوية. طرف اللسان ماينفعش يلمس سقف بقك، والصوت مابيرعشش خالص."],
+  why:["The Arabic ر taps or trills, but in English the tongue never touches anything. Americans also say the r at the end of words (car, world); British speakers often drop it.","الراء العربي بيخبط أو بيرعش، لكن في الإنجليزي اللسان مابيلمسش حاجة. والأمريكان بيقولوا الـ r في آخر الكلمة (car و world)، والبريطانيين غالباً لأ."],
+  tip:["Start with a long 'errrr' like a growling dog, then add it to words.","ابدئي بـ \"إررر\" طويلة زي الكلب وهو بيزمجر، وبعدين حطيها في الكلمات."],
+  ex:[["red"],["very"],["car"],["world"],["girl"],["Rarely really rainy."],["Are you ready for work?"]],quiz:"none"},
+ {t:"No extra vowel",ta:"من غير حرف زيادة",ipa:"sp · st · sk",
+  how:["Say groups of consonants together, with no vowel before or between them: 'speak', not 'e-speak' or 'se-peak'.","قولي الحروف الساكنة اللي جنب بعض مع بعض، من غير ما تحطي حرف قبلهم أو بينهم: speak، مش \"إسبيك\" ولا \"سِبيك\"."],
+  why:["Arabic words can't start with two consonants, so the brain adds a vowel. Natives may hear a different word or an extra syllable.","الكلمة في العربي مابتبدأش بحرفين ساكنين، فالمخ بيزود حرف متحرك لوحده. والـ Native ممكن يسمع كلمة تانية أو مقطع زيادة."],
+  tip:["Start by hissing: sssss-peak, then make the s shorter.","ابدئي بصفير: سسسس-بيك، وبعدين قصّري الـ s واحدة واحدة."],
+  ex:[["speak"],["street"],["school"],["spring"],["Stop the bus at the station."],["She studies Spanish in Spain."]],quiz:"none"},
+ {t:"-ed endings",ta:"نطق ‎-ed",ipa:"/t/ · /d/ · /ɪd/",
+  how:["-ed has three sounds: /t/ after voiceless sounds (worked, stopped, watched), /d/ after voiced sounds (played, called, lived), and /ɪd/ only after t or d (wanted, needed).","‎-ed ليها ٣ أصوات: /t/ بعد الأصوات اللي من غير صوت (worked و stopped)، و/d/ بعد الأصوات اللي فيها صوت (played و called)، و/ɪd/ بس بعد t أو d (wanted و needed)."],
+  why:["Learners often say every -ed as a full 'ed': 'work-ed', 'play-ed'. That adds a syllable natives don't expect.","ناس كتير بيقولوا كل ‎-ed كأنها مقطع كامل: \"وورك-إد\". وده بيزود مقطع الـ Native مش مستنيه."],
+  tip:["Only t and d before -ed give you an extra syllable.","بس الكلمات اللي بتخلص بـ t أو d هي اللي بيزيد فيها مقطع."],
+  ex:[["worked","workt"],["stopped","stopt"],["played","playd"],["called","calld"],["wanted","WAN-tid"],["needed","NEE-did"],["I walked home and watched TV.","walkt · watcht"]],
+  quiz:"choose",items:[{q:"worked",say:"worked",o:["/t/","/d/","/ɪd/"],a:"/t/"},{q:"played",say:"played",o:["/t/","/d/","/ɪd/"],a:"/d/"},{q:"wanted",say:"wanted",o:["/t/","/d/","/ɪd/"],a:"/ɪd/"},{q:"stopped",say:"stopped",o:["/t/","/d/","/ɪd/"],a:"/t/"},{q:"lived",say:"lived",o:["/t/","/d/","/ɪd/"],a:"/d/"},{q:"needed",say:"needed",o:["/t/","/d/","/ɪd/"],a:"/ɪd/"},{q:"watched",say:"watched",o:["/t/","/d/","/ɪd/"],a:"/t/"},{q:"called",say:"called",o:["/t/","/d/","/ɪd/"],a:"/d/"}]}
+];
+const LQ=(p,o,a)=>({q:"How does a native say “"+p+"”?",say:p,o,a});
+const LINKS=[
+ {t:"Consonant → vowel",ta:"ساكن وبعده حرف متحرك",
+  how:["When a word ends in a consonant and the next word starts with a vowel, move the consonant over to the next word. No gap.","لما الكلمة تخلص بحرف ساكن والكلمة اللي بعدها تبدأ بحرف متحرك، الحرف الساكن بينط على الكلمة اللي بعدها، من غير أي وقفة."],
+  why:["Natives don't stop between words inside a phrase; English flows in groups. If you pause after every word, you sound slow, and when natives link you can't tell where words begin.","الـ Native مابيقفش بين الكلمات جوه الجملة الواحدة. لو وقفتي بعد كل كلمة هتبقي بطيئة، ولما هو يربط مش هتعرفي الكلمة بتبدأ فين."],
+  ex:[["turn it off","tur-ni-toff"],["pick it up","pi-ki-tup"],["an apple","a-napple"],["look at it","loo-ka-tit"],["first of all","firs-tə-vall"],["Come in and sit down.","ku-min-ən sit down"]],
+  quiz:"choose",items:[LQ("stand up",["stand · up","stan-dup","stan-da-up"],"stan-dup"),LQ("hold on",["hol-don","hold · on","hol-da-on"],"hol-don"),LQ("think about it",["think · about · it","thin-ka-bou-dit","thinka · bout · it"],"thin-ka-bou-dit"),LQ("check it out",["che-ki-dout","check · it · out","chek-it-awt"],"che-ki-dout"),LQ("put on",["pu-don","put · on","pu-ton-a"],"pu-don")]},
+ {t:"Vowel → vowel",ta:"حرف متحرك وبعده حرف متحرك",
+  how:["When one word ends in a vowel and the next starts with a vowel, slide in a tiny /w/ or /j/ (y). After round lips (oo, o, ow) use w; after a smile (ee, ay, i) use y.","لما كلمة تخلص بحرف متحرك واللي بعدها تبدأ بحرف متحرك، بيدخل بينهم w أو y صغيرة. بعد الشفايف المدورة (oo و o و ow) بتبقى w، وبعد الابتسامة (ee و ay و i) بتبقى y."],
+  why:["Your mouth is already in that shape, so the glide comes naturally. It stops two vowels crashing into each other.","بقك أصلاً واخد الشكل ده، فالـ w أو الـ y بتطلع لوحدها، وبتمنع الحرفين يخبطوا في بعض."],
+  ex:[["go on","go-won"],["do it","do-wit"],["two of us","two-wə-vus"],["I am","I-yam"],["she is","she-yis"],["the end","thee-yend"],["Say it again.","say-yi-tə-gen"]],
+  quiz:"choose",items:[LQ("go out",["go-wout","go-yout","go · out"],"go-wout"),LQ("be on time",["be-yon time","be-won time","be · on · time"],"be-yon time"),LQ("you are",["you-war","you-yar","you · are"],"you-war"),LQ("my uncle",["my-yuncle","my-wuncle","my · uncle"],"my-yuncle")]},
+ {t:"Same sound twice",ta:"نفس الصوت مرتين",
+  how:["When a word ends with the same consonant the next word starts with, say it once, just a little longer.","لما الكلمة تخلص بنفس الحرف اللي الكلمة اللي بعدها بتبدأ بيه، قوليه مرة واحدة بس، وطوّليه شوية."],
+  why:["Saying both makes a small stop natives don't make. Holding one longer sound keeps the rhythm smooth.","لو قلتيه مرتين هتعملي وقفة الـ Native مابيعملهاش. وصوت واحد أطول بيخلي الإيقاع ناعم."],
+  ex:[["black coffee","bla-coffee"],["bus stop","bu-stop"],["big girl","bi-girl"],["social life","socia-life"],["with them","wi-them"],["I want to buy some milk.","…some-milk"]],quiz:"none"},
+ {t:"Disappearing T and D",ta:"الـ T والـ D اللي بيختفوا",
+  how:["When t or d is stuck between two consonants, it usually disappears.","لما الـ t أو الـ d تبقى محشورة بين حرفين ساكنين، غالباً بتختفي."],
+  why:["Three consonants in a row are hard to say fast, so the middle one drops. When you listen, don't wait for that t: it isn't there.","٣ حروف ساكنة ورا بعض صعب تتقال بسرعة، فاللي في النص بيقع. وانتي بتسمعي ماتستنيش الـ t دي، لأنها مش موجودة أصلاً."],
+  ex:[["next day","nex day"],["last night","las night"],["must be","mus be"],["old man","ol' man"],["just thinking","jus thinking"],["Wednesday","wenz-day"],["I don't know.","I don' know"]],
+  quiz:"choose",items:[LQ("next week",["nex week","next · week","nexta week"],"nex week"),LQ("best friend",["bes friend","best · friend","besta friend"],"bes friend"),LQ("hand bag",["han bag","hand · bag","handa bag"],"han bag"),LQ("left side",["lef side","left · side","lefta side"],"lef side")]},
+ {t:"T/D + you = CH/J",ta:"T أو D وبعدهم you بيبقوا CH أو J",
+  how:["t + y becomes ch, and d + y becomes j: 'meet you' → meechu, 'would you' → woodju.","t مع y بيبقوا ch، وd مع y بيبقوا j: \"meet you\" بتبقى ميتشو، و\"would you\" بتبقى وودچو."],
+  why:["Your tongue moves from t to y so fast that the two sounds blend into a new one. It's why 'Nice to meet you' sounds like 'nice tə meechu'.","اللسان بيتنقل من الـ t للـ y بسرعة جداً، فالصوتين بيندمجوا في صوت جديد."],
+  ex:[["would you","woodju"],["did you","didju"],["don't you","donchu"],["got you","gotcha"],["what are you","whatcha"],["Nice to meet you.","nice tə meechu"]],
+  quiz:"choose",items:[LQ("could you",["coodju","could · you","coodyou"],"coodju"),LQ("bet you",["betcha","bet · you","bedyou"],"betcha"),LQ("need you",["neeju","need · you","needa you"],"neeju"),LQ("last year",["lascher","last · year","lasta year"],"lascher")]},
+ {t:"The flap T (American)",ta:"الـ T اللي بتبقى D",
+  how:["In American English, a t between two vowel sounds becomes a quick, soft tap, like a light d.","في الأمريكي، الـ t اللي بين حرفين متحركين بتبقى خبطة سريعة خفيفة، شبه d خفيفة."],
+  why:["A full t needs a strong puff of air. Between vowels that's too much work, so Americans tap it. British speakers often keep the t.","الـ t الكاملة محتاجة نفخة هوا قوية، وده مجهود كبير بين حرفين متحركين، فالأمريكان بيخبطوها خفيف. البريطانيين غالباً بيسيبوها t."],
+  ex:[["water","wadder"],["better","bedder"],["city","ciddy"],["get it","geddit"],["a lot of","ə laddə"],["What is it?","wadizit?"],["Put it on.","pu-di-don"]],
+  quiz:"choose",items:[LQ("butter",["budder","but-ter","bu'er"],"budder"),LQ("meeting",["meeding","meet-ing","mee-ching"],"meeding"),LQ("sit down",["sit down","sid down","si-chown"],"sit down"),LQ("forget about it",["forge-dabou-dit","forget · about · it","forge-tabou-tit"],"forge-dabou-dit")]},
+ {t:"The stopped T",ta:"الـ T اللي بتتقفل",
+  how:["Before a consonant or at the end of a phrase, t is often held, not released: the air just stops in your throat for a moment.","قبل حرف ساكن أو في آخر الجملة، الـ t غالباً بتتمسك ومابتطلعش، يعني الهوا بيقف في زورك لحظة."],
+  why:["Releasing every t takes effort. Natives just stop the air. Tip: 'can't' has a longer, stronger vowel than 'can' (kən), and that's how you hear the difference.","إنك تطلّعي كل t مجهود، فالـ Native بيوقف الهوا وبس. وعشان تفرقي بين can't و can: الـ a في can't أطول وأقوى، أما can فبتبقى \"كِن\" ضعيفة."],
+  ex:[["can't","can'"],["button","bu'n"],["that thing","tha' thing"],["not now","no' now"],["football","foo'ball"],["I can't go.","I can' go"]],
+  quiz:"choose",items:[{q:"Listen: can or can't?",say:"I can't swim.",o:["I can swim.","I can't swim."],a:"I can't swim."},{q:"Listen: can or can't?",say:"I can swim.",o:["I can swim.","I can't swim."],a:"I can swim."},{q:"Listen: can or can't?",say:"She can't drive.",o:["She can drive.","She can't drive."],a:"She can't drive."},{q:"Listen: can or can't?",say:"We can come.",o:["We can come.","We can't come."],a:"We can come."}]},
+ {t:"Weak forms",ta:"الكلمات الضعيفة",
+  how:["Small grammar words (to, for, and, of, can, at, them, was) are usually weak, with /ə/. Only make them strong for emphasis.","كلمات القواعد الصغيرة (to و for و and و of و can و at و them و was) غالباً بتتقال ضعيفة بـ /ə/. ماتقوليهاش قوية غير لو عايزة تأكدي عليها."],
+  why:["English rhythm needs these words to be quick and light so the important words stand out. If you say them strongly, the rhythm breaks and natives may think you're emphasising them.","إيقاع الإنجليزي محتاج الكلمات دي تبقى سريعة وخفيفة عشان الكلمات المهمة تبان. لو قلتيها قوية الإيقاع هيبوظ."],
+  ex:[["go to work","go tə work"],["for you","fər you"],["rock and roll","rock n roll"],["a cup of tea","ə cuppə tea"],["I can swim.","I kən swim"],["tell them","tell əm"],["It was fun.","it wəz fun"]],
+  quiz:"choose",items:[LQ("a cup of coffee",["ə cuppə coffee","a · cup · of · coffee","ay cup off coffee"],"ə cuppə coffee"),LQ("bread and butter",["bread n budder","bread · and · butter","bread end butter"],"bread n budder"),LQ("I was there.",["I wəz there","I WOZ there","I · was · there"],"I wəz there"),LQ("for a while",["fərə while","for · a · while","four ay while"],"fərə while")]},
+ {t:"Dropping H",ta:"الـ H اللي بتختفي",
+  how:["In he, him, his, her, have and has, the h usually disappears when the word isn't stressed and isn't the first word.","في he و him و his و her و have و has، الـ h غالباً بتختفي لو الكلمة مش مضغوطة ومش أول كلمة."],
+  why:["Unstressed h is weak, so the word links to the one before. That's why 'tell him' can sound like one word: 'tellim'.","الـ h الضعيفة بتختفي فالكلمة بتلزق في اللي قبلها، عشان كده \"tell him\" بتتسمع كلمة واحدة: \"تيلم\"."],
+  ex:[["tell him","tellim"],["ask her","asker"],["give him his book","givim iz book"],["What has he done?","whadaz-ee done"],["I love her.","I lover"]],quiz:"none"},
+ {t:"gonna, wanna, gotta",ta:"gonna و wanna و gotta",
+  how:["Very common phrases get squeezed in fast speech. Say them in conversation, but write the full form at work.","الجمل المتكررة جداً بتتعصر في الكلام السريع. قوليها وانتي بتتكلمي، بس اكتبيها كاملة في الشغل."],
+  why:["These phrases are so frequent that they wear down, like a smooth stone. Knowing them is the key to understanding films and series.","الجمل دي بتتقال كتير لدرجة إنها اتآكلت زي الزلطة. ومعرفتها هي مفتاح إنك تفهمي الأفلام والمسلسلات."],
+  ex:[["going to","gonna"],["want to","wanna"],["got to","gotta"],["have to","hafta"],["kind of","kinda"],["let me","lemme"],["give me","gimme"],["don't know","dunno"],["out of","outta"]],
+  quiz:"choose",items:[LQ("I'm going to call her.",["I'm gonna callər","I'm going to call her","I'm gotta call her"],"I'm gonna callər"),LQ("Let me see.",["lemme see","let me see","gimme see"],"lemme see"),LQ("I have to go.",["I hafta go","I have to go","I havva go"],"I hafta go"),LQ("I don't know.",["I dunno","I don't know","I donna know"],"I dunno")]},
+ {t:"Squeezed questions",ta:"الأسئلة المعصورة",
+  how:["Question starts like 'What do you', 'Did you' and 'Do you want to' get squeezed into one quick sound.","بدايات الأسئلة زي What do you و Did you و Do you want to بتتعصر في صوت واحد سريع."],
+  why:["The start of a question is grammar; the meaning is at the end (want, doing, eat). Natives rush the start and stress the end, so listen for the last words.","بداية السؤال قواعد بس، والمعنى في الآخر (want و doing و eat). الـ Native بيجري في البداية ويضغط على الآخر، فركزي على آخر كلمات."],
+  ex:[["What do you want?","whaddaya want?"],["What are you doing?","whatcha doing?"],["Did you eat?","jeet? (very casual)"],["Do you want to come?","d'ya wanna come?"],["Where did you go?","where-dja go?"],["How are you?","how-wer-ya?"]],
+  quiz:"choose",items:[LQ("What do you think?",["whaddaya think?","what · do · you · think?","whatcha think?"],"whaddaya think?"),LQ("Did you see it?",["didja see-yit?","did you see it?","dija see it?"],"didja see-yit?"),LQ("What are you saying?",["whatcha saying?","whaddaya saying?","what · are · you · saying?"],"whatcha saying?")]},
+ {t:"-s and -ed link too",ta:"‎-s و ‎-ed بيتربطوا برضه",
+  how:["Endings like -s and -ed also jump onto the next vowel.","النهايات زي ‎-s و ‎-ed بتنط برضه على الحرف المتحرك اللي بعدها."],
+  why:["It's the same rule as lesson 1: final consonants move to the next vowel. That's why 'picked up' sounds like 'pick-tup'.","نفس قاعدة الدرس الأول: الحرف الساكن اللي في الآخر بينط على الحرف المتحرك اللي بعده."],
+  ex:[["walked away","walk-tə-way"],["lives in","liv-zin"],["picked up","pick-tup"],["It's in my bag.","it-sin my bag"],["She works at a bank.","she work-sə-də bank"]],quiz:"none"}
+];
+const SQ=(w)=>w;
+const STRESS=[
+ {t:"Word stress",ta:"الضغط في الكلمة",
+  how:["Every word with 2+ syllables has ONE strong syllable: louder, longer and higher. The others get weaker, often /ə/.","كل كلمة فيها مقطعين أو أكتر ليها مقطع واحد قوي: أعلى وأطول. والباقي بيضعف، وغالباً بيبقى /ə/."],
+  why:["Natives recognise words by their stress pattern more than by their sounds. Wrong stress can make a correct word impossible to understand.","الـ Native بيعرف الكلمة من مكان الضغط أكتر من الحروف نفسها. لو الضغط غلط، ممكن مايفهمش الكلمة حتى لو حروفها صح."],
+  ex:[["ba·NA·na"],["com·PU·ter"],["TEA·cher"],["to·DAY"],["ho·TEL"],["IN·ter·est·ing"]],
+  quiz:"stress",items:["ba·NA·na","com·PU·ter","TEA·cher","to·DAY","ho·TEL","IN·ter·est·ing","de·VEL·op","em·ploy·EE","va·CA·tion","AF·ter·noon"].map(SQ)},
+ {t:"Stress moves in families",ta:"الضغط بيتنقل جوه العيلة",
+  how:["In a word family the spelling barely changes, but the stress can jump to another syllable.","في عيلة الكلمة الإملاء تقريباً ما بيتغيرش، بس الضغط ممكن ينط لمقطع تاني."],
+  why:["Learners copy the stress from the base word and say 'PHOtography'. Natives say 'phoTOGraphy'.","الناس بتنقل ضغط الكلمة الأصلية فتقول PHOtography، والصح phoTOGraphy."],
+  ex:[["PHO·to·graph"],["pho·TOG·ra·phy"],["pho·to·GRAPH·ic"],["e·CON·o·my"],["e·co·NOM·ic"],["PO·li·tics"],["po·li·TI·cian"]],
+  quiz:"stress",items:["pho·TOG·ra·pher","pho·to·GRAPH·ic","e·CON·o·my","e·co·NOM·ic","po·li·TI·cian","PO·li·tics","a·CAD·e·my","ac·a·DEM·ic"]},
+ {t:"Ending rules",ta:"قواعد النهايات",
+  how:["With the endings -tion, -sion, -ic, -ical, -ity and -ian, stress the syllable right BEFORE the ending.","مع النهايات ‎-tion و ‎-sion و ‎-ic و ‎-ical و ‎-ity و ‎-ian، الضغط بيبقى على المقطع اللي قبل النهاية على طول."],
+  why:["This rule works for thousands of words, so you can stress new words correctly without a dictionary.","القاعدة دي شغالة مع آلاف الكلمات، فتقدري تضغطي صح على كلمات جديدة من غير قاموس."],
+  ex:[["in·for·MA·tion"],["de·CI·sion"],["e·co·NOM·ic"],["pos·si·BIL·i·ty"],["mu·SI·cian"],["e·lec·TRIC·i·ty"]],
+  quiz:"stress",items:["ed·u·CA·tion","con·CLU·sion","en·er·GET·ic","re·AL·i·ty","tech·NI·cian","po·LIT·i·cal","or·gan·i·ZA·tion","sci·en·TIF·ic"]},
+ {t:"Noun or verb?",ta:"اسم ولا فعل؟",
+  how:["Many two-syllable words: NOUN = stress the first syllable (REcord), VERB = stress the second (reCORD).","كلمات كتير من مقطعين: لو اسم، الضغط على الأول (REcord). ولو فعل، الضغط على التاني (reCORD)."],
+  why:["Same spelling, different word. Stress is how natives know which one you mean.","نفس الإملاء بس كلمة مختلفة، والضغط هو اللي بيعرّف الـ Native إنتي تقصدي أنهي واحدة."],
+  ex:[["I bought a REcord."],["Let's reCORD it."],["It's a PREsent for you."],["She'll preSENT the results."],["Prices will inCREASE."],["There's an INcrease in sales."]],
+  quiz:"choose",items:[{q:"I want to ___ this song. (verb)",o:["RE·cord","re·CORD"],a:"re·CORD"},{q:"I bought an old ___. (noun)",o:["RE·cord","re·CORD"],a:"RE·cord"},{q:"Here's a ___ for you. (noun)",o:["PRE·sent","pre·SENT"],a:"PRE·sent"},{q:"She will ___ the results. (verb)",o:["PRE·sent","pre·SENT"],a:"pre·SENT"},{q:"Prices will ___. (verb)",o:["IN·crease","in·CREASE"],a:"in·CREASE"},{q:"Do you ___? (verb: say no)",o:["OB·ject","ob·JECT"],a:"ob·JECT"}]},
+ {t:"Sentence stress",ta:"الضغط في الجملة",
+  how:["Stress content words (nouns, main verbs, adjectives, adverbs, question words, not). Say grammar words weakly and quickly.","اضغطي على الكلمات اللي فيها المعنى (الأسماء والأفعال والصفات وأدوات السؤال وnot)، وقولي كلمات القواعد ضعيفة وسريعة."],
+  why:["English is stress-timed: the beats come at regular times and small words squeeze in between. 'CATS CHASE MICE' and 'The CATS will have CHASED the MICE' take almost the same time! Arabic gives syllables more equal time, which is why natives' small words are hard to catch.","الإنجليزي ماشي على دقات منتظمة والكلمات الصغيرة بتتحشر بينها. \"CATS CHASE MICE\" و\"The CATS will have CHASED the MICE\" بياخدوا نفس الوقت تقريباً! العربي بيدي كل مقطع وقت شبه متساوي، وعشان كده الكلمات الصغيرة عند الـ Native صعب تلقطيها."],
+  ex:[["CATS CHASE MICE."],["The CATS will have CHASED the MICE."],["I WANT to GO to the BEACH."],["WHERE did you PUT my KEYS?"],["She DIDN'T CALL me YESterday."]],quiz:"none"},
+ {t:"Thought groups",ta:"مجموعات المعنى",
+  how:["Split sentences into small groups of meaning. Link everything inside a group, pause briefly between groups. Each group has one main stress.","قسّمي الجملة لمجموعات معنى صغيرة. اربطي كل حاجة جوه المجموعة، واقفي وقفة صغيرة بين المجموعات. وكل مجموعة ليها ضغطة أساسية واحدة."],
+  why:["Pauses show the listener how ideas connect. Reading word by word, or pausing in the wrong place, makes you hard to follow.","الوقفات بتوضح للي بيسمعك الأفكار مربوطة ببعض إزاي. لو قريتي كلمة كلمة أو وقفتي في مكان غلط هيبقى صعب يتابعك."],
+  ex:[["When I got home / I made dinner / and went to bed."],["If you have any questions, / just let me know."],["My sister, / who lives in London, / is a doctor."]],quiz:"none"},
+ {t:"Intonation",ta:"نغمة الصوت",
+  how:["Your voice goes DOWN ↘ at the end of statements and wh-questions, and UP ↗ at the end of yes/no questions. In lists: up, up, down.","صوتك بينزل ↘ في آخر الجملة العادية وأسئلة wh، وبيطلع ↗ في آخر أسئلة yes/no. وفي القوايم: طالع، طالع، نازل."],
+  why:["Intonation carries feeling. A flat voice can sound bored or rude in English, even when your words are polite.","النغمة بتنقل الإحساس. الصوت اللي على وتيرة واحدة ممكن يبان زهقان أو قليل الذوق في الإنجليزي، حتى لو كلامك مؤدب."],
+  ex:[["I live in Cairo. ↘"],["Where do you live? ↘"],["Do you live here? ↗"],["I bought apples ↗, oranges ↗, and bananas. ↘"],["Really? ↗"]],quiz:"none"},
+ {t:"Emphasis changes meaning",ta:"التأكيد بيغير المعنى",
+  how:["Stress any word extra strongly to show contrast or to correct someone.","اضغطي على أي كلمة زيادة عشان تقارني أو تصححي حد."],
+  why:["Natives move the stress to the new or important information. Hearing it tells you what they really mean.","الـ Native بينقل الضغط للمعلومة الجديدة أو المهمة. ولما تسمعيه هتفهمي هو قاصد إيه بالظبط."],
+  ex:[["I didn't say SHE stole it.","","يعني حد تاني هو اللي سرقها"],["I didn't say she STOLE it.","","يعني هي استلفتها مثلاً"],["It's MY bag, not yours."],["I said fifTEEN, not FIFty."]],
+  quiz:"choose",items:[{q:"Listen: which number?",say:"fifteen",o:["15","50"],a:"15"},{q:"Listen: which number?",say:"thirty",o:["13","30"],a:"30"},{q:"Listen: which number?",say:"eighteen",o:["18","80"],a:"18"},{q:"Listen: which number?",say:"forty",o:["14","40"],a:"40"},{q:"Listen: which number?",say:"sixteen",o:["16","60"],a:"16"},{q:"Listen: which number?",say:"seventy",o:["17","70"],a:"70"}]}
+];
+const PASSAGES=[
+ {ti:"My morning",ar:"كل يوم بصحى الساعة ٧. الأول بعمل كوباية شاي وبشوف موبايلي. بعدين باخد دُش وبلبس. بنزل من البيت الساعة ٨ وبمشي للمحطة. هي مش بعيدة، بس بحب أوصل بدري.",
+  m:"I ^U^sually get‿up‿at ^SE^ven. / ^FIRST^, / I ^MAKE^‿a ^CUP^‿~of~ ^TEA^ / ~and~ ^CHECK^ my ^PHONE^. / Then‿I ^TAKE^‿a ^SHOW^er / ~and~ get ^DRESSED^. / I ^LEAVE^ ^HOME^‿at ^EIGHT^ / ~and~ ^WALK^ ~to~ the ^STA^tion. / It's ^NOT^ ^FAR^, / but‿I ^LIKE^ ~to~ get there‿^EAR^ly.",
+  n:[["get up at","geh-dup-pat"],["a cup of tea","ə cuppə tea"],["and","n"],["Then I","the-nI"],["walk to the","walk tə thə"],["there early","the-rearly"]]},
+ {ti:"A phone call at work",ar:"أهلاً، أنا سارة من فريق التسويق. بكلمك بخصوص اجتماع الخميس. ينفع ننقله بعد الضهر؟ عندي ميعاد دكتور الصبح. قولّي إيه اللي يناسبك. شكراً جداً!",
+  m:"^HI^, / this‿is ^SA^ra ~from~ the ^MAR^keting team. / I'm ^CALL^ing‿a^BOUT^ the ^MEET^ing‿on ^THURS^day. / ^COULD^ we ^MOVE^‿it ~to~ the after^NOON^? / I've ^GOT^‿a ^DOC^tor's‿ap^POINT^ment / in the ^MOR^ning. / ^LET^ me ^KNOW^ / what ^WORKS^ ~for~ you. / ^THANKS^‿a ^LOT^!",
+  n:[["this is","thi-sis"],["calling about","calli-ngə-bout"],["meeting on","meedi-ngon"],["move it to","moo-vi-tə"],["got a","godda"],["Let me","lemme"],["Thanks a lot","thank-sə-lot"]]},
+ {ti:"Weekend plans",ar:"هتعملي إيه الويك إند ده؟ لسه مش متأكدة. ممكن أخرج مع صحابي يوم الجمعة بالليل. يوم السبت عايزة أقعد في البيت وأرتاح. يمكن أتفرج على فيلم أو أقرا كتاب.",
+  m:"^WHAT^ ~are~ ~you~ ^DO^ing this ^WEEK^end? / I'm ^NOT^ ^SURE^ yet. / I ^MIGHT^ go‿^OUT^ ~with~ some ^FRIENDS^‿on ^FRI^day ^NIGHT^. / On ^SA^turday, / I ^WANT^ ~to~ ^STAY^‿at ^HOME^ / ~and~ re^LAX^. / ^MAY^be‿I'll ^WATCH^‿a ^MO^vie / ~or~ ^READ^‿a ^BOOK^.",
+  n:[["What are you","whatcha / whaddaya"],["go out","go-wout"],["friends on","friend-zon"],["want to","wanna"],["stay at","stay-yat"],["watch a","watchə"],["read a","ree-də"]]},
+ {ti:"A short presentation",ar:"صباح الخير يا جماعة. شكراً إنكم جيتوا. النهارده هتكلم عن نتايجنا في الربع اللي فات. زي ما انتوا شايفين في السلايد دي، المبيعات زادت ٢٠٪. دي نتيجة ممتازة، وده كله بفضل شغلكم الجامد.",
+  m:"Good ^MOR^ning, ^EV^eryone. / ^THANKS^ ~for~ ^COM^ing. / To^DAY^ I'm ^GO^ing ~to~ ^TALK^‿a^BOUT^ our re^SULTS^ / ~for~ the ^LAST^ ^QUAR^ter. / As‿you can ^SEE^‿on this ^SLIDE^, / ^SALES^ went‿^UP^ by ^TWEN^ty per^CENT^. / That's‿a ^GREAT^ re^SULT^, / ~and~ it's ^ALL^ ^THANKS^ ~to~ your ^HARD^ ^WORK^.",
+  n:[["Thanks for","thanks fər"],["talk about","tal-kə-bout"],["As you","a-zyou"],["see on","see-yon"],["went up","wen-tup"],["That's a","that-sə"],["thanks to your","thanks tə yer"]]},
+ {ti:"At the coffee shop",ar:"ممكن آخد لاتيه كبير لو سمحت؟ أكيد. أي حاجة تانية؟ أيوه، ممكن كمان مافن بلوبيري؟ هتاكليه هنا ولا تيك أواي؟ تيك أواي لو سمحت.",
+  m:"~Can~‿I ^GET^‿a ^LARGE^ ^LAT^te, ^PLEASE^? / ^SURE^. / ^AN^ything ^ELSE^? / ^YEAH^, / ~can~‿I ^AL^so get‿a ^BLUE^berry ^MUF^fin? / ~Is~ that ~for~ ^HERE^ / ~or~ ~to~ ^GO^? / ^TO^ ^GO^, ^PLEASE^.",
+  n:[["Can I","kə-nai"],["get a","gedda"],["Anything else","anythi-ngelse"],["for here or to go","fər here-rər tə go"]]}
+];
+const TWISTERS=["Three free throws.","She sells seashells by the seashore.","A big black bug bit a big black bear.","Very well, very well, very well.","Red lorry, yellow lorry.","Fresh French fried fish.","Think of things that are thick and thin."];
+const WF=[
+ {r:"decide",f:[["de·CIDE","verb","يقرر"],["de·CI·sion","noun","قرار"],["de·CI·sive","adjective","حاسم"],["un·de·CI·ded","opposite","متردد، لسه ماقررش"]],q:[["We need to make a ___ today.","decision"],["I'm still ___ about the trip.","undecided"]]},
+ {r:"photograph",f:[["PHO·to·graph","noun","صورة"],["pho·TOG·ra·pher","noun","مصور"],["pho·TOG·ra·phy","noun","التصوير"],["pho·to·GRAPH·ic","adjective","خاص بالتصوير"]],q:[["My brother is a ___.","photographer"],["She has a ___ memory.","photographic"]]},
+ {r:"economy",f:[["e·CON·o·my","noun","الاقتصاد"],["e·co·NOM·ic","adjective","اقتصادي"],["e·CON·o·mist","noun","خبير اقتصاد"],["e·co·NOM·i·cal","adjective","موفر"]],q:[["This car is very ___. It uses little fuel.","economical"],["The ___ is growing.","economy"]]},
+ {r:"succeed",f:[["suc·CEED","verb","ينجح"],["suc·CESS","noun","نجاح"],["suc·CESS·ful","adjective","ناجح"],["suc·CESS·ful·ly","adverb","بنجاح"]],q:[["She is a very ___ manager.","successful"],["The party was a big ___.","success"]]},
+ {r:"communicate",f:[["com·MU·ni·cate","verb","يتواصل"],["com·mu·ni·CA·tion","noun","التواصل"],["com·MU·ni·ca·tive","adjective","بيعرف يتواصل"]],q:[["Good ___ is important in a team.","communication"],["We ___ by email every day.","communicate"]]},
+ {r:"organize",f:[["OR·gan·ize","verb","ينظم"],["or·gan·i·ZA·tion","noun","تنظيم، منظمة"],["OR·gan·ized","adjective","منظم"],["dis·OR·gan·ized","opposite","مش منظم"]],q:[["My desk is very ___. I can find everything.","organized"],["Who's going to ___ the party?","organize"]]},
+ {r:"responsible",f:[["re·SPON·si·ble","adjective","مسؤول"],["re·spon·si·BIL·i·ty","noun","مسؤولية"],["re·SPON·si·bly","adverb","بمسؤولية"],["ir·re·SPON·si·ble","opposite","مستهتر"]],q:[["Raising kids is a big ___.","responsibility"],["Leaving the door open was ___.","irresponsible"]]},
+ {r:"create",f:[["cre·ATE","verb","يعمل حاجة جديدة"],["cre·A·tion","noun","حاجة اتعملت"],["cre·A·tive","adjective","مبدع"],["cre·a·TIV·i·ty","noun","إبداع"]],q:[["My daughter is very ___. She loves drawing.","creative"],["This job needs a lot of ___.","creativity"]]},
+ {r:"care",f:[["CARE","verb","يهتم"],["CARE·ful","adjective","حريص"],["CARE·ful·ly","adverb","بحرص"],["CARE·less","opposite","مهمل"]],q:[["Please drive ___.","carefully"],["Be ___, the floor is wet!","careful"]]},
+ {r:"help",f:[["HELP","verb","يساعد"],["HELP·ful","adjective","مفيد"],["HELP·less","adjective","عاجز"],["un·HELP·ful","opposite","مش بيساعد"]],q:[["Thanks, that was really ___!","helpful"],["I felt ___ when my phone died.","helpless"]]},
+ {r:"agree",f:[["a·GREE","verb","يوافق"],["a·GREE·ment","noun","اتفاق"],["dis·a·GREE","opposite","يختلف في الرأي"]],q:[["Sorry, I ___. I think it's a bad idea.","disagree"],["We finally reached an ___.","agreement"]]},
+ {r:"improve",f:[["im·PROVE","verb","يحسّن، يتحسن"],["im·PROVE·ment","noun","تحسن"]],q:[["I can see a big ___ in your English!","improvement"],["I want to ___ my pronunciation.","improve"]]},
+ {r:"patient",f:[["PA·tient","adjective","صبور"],["PA·tience","noun","صبر"],["PA·tient·ly","adverb","بصبر"],["im·PA·tient","opposite","مش صبور"]],q:[["Learning a language needs ___.","patience"],["Don't be so ___, it's only five minutes!","impatient"]]}
+];
+const TAG={verb:"#1d3bdb",noun:"#0f8a4a",adjective:"#c2410c",adverb:"#7c3aed",opposite:"#d93a2b"};
+const SCENES=[
+ ["Suits","Mike's interview with Harvey","Speaking with confidence in an interview","Suits Mike Ross Harvey Specter interview scene","مقابلة مايك مع هارفي: تتكلمي بثقة في الإنترفيو"],
+ ["Suits","Harvey negotiating","Persuasion and negotiation language","Suits Harvey Specter negotiation scene","هارفي وهو بيتفاوض: لغة الإقناع"],
+ ["Suits","Donna's best scenes","Fast, confident, witty speech","Suits Donna best scenes","أحسن مشاهد دونا: كلام سريع وواثق"],
+ ["Suits","Harvey and Jessica","Business and meeting vocabulary","Suits Harvey Jessica office scene","هارفي وجيسيكا: مصطلحات بيزنس"],
+ ["Suits","Louis Litt's funniest moments","Emotions and expressions at work","Suits Louis Litt funny scenes","لويس المضحك: تعبيرات ومشاعر"],
+ ["The Office","Michael's conference room meetings","Meeting language (and how not to run one)","The Office Michael Scott conference room meeting","اجتماعات مايكل: لغة الاجتماعات"],
+ ["The Office","Jim and Pam talking","Natural everyday small talk","The Office Jim and Pam conversation","جيم وبام: كلام يومي طبيعي"],
+ ["The Office","Sales calls","Phone calls with clients","The Office sales call scene","مكالمات البيع: مكالمات مع عملاء"],
+ ["The Office","Jim and Dwight","Fast casual English and jokes","The Office Jim Dwight funniest scenes","جيم ودوايت: إنجليزي سريع وهزار"],
+ ["The Office","Michael Scott's speeches","Speaking in front of people","The Office Michael Scott speech","خطب مايكل: الكلام قدام ناس"]
+];
+const NAV=[["today","Today"],["sounds","Sounds"],["linking","Linking"],["stress","Stress & rhythm"],["reading","Reading"],["families","Word families"],["voice","Voice"],["scenes","Suits & Office"],["review","Review"],["settings","⚙️"]];
+const KIND={sounds:SOUNDS,linking:LINKS,stress:STRESS};
+
+/* ================= STATE ================= */
+let S={days:{},xp:0,done:{},checks:[],items:[],rate:.95,voice:"",ar:false,recs:0,rd:0,wf:0};
+try{const v=JSON.parse(localStorage.getItem("soundnative")||"null");if(v)S=Object.assign(S,v)}catch(e){}
+function save(){try{localStorage.setItem("soundnative",JSON.stringify(S))}catch(e){}}
+function bump(){const d=today();S.days[d]=(S.days[d]||0)+1;save();renderHead()}
+function addXP(n){S.xp+=n;bump()}
+function streak(){let n=0,skip=false;for(let i=0;;i++){const d=new Date(Date.now()-i*DAY).toISOString().slice(0,10);if(S.days[d])n++;else if(i===0)continue;else break}return n}
+function renderHead(){$("xp").textContent=S.xp;$("streak").textContent=streak()}
+const T=(en,ar)=>S.ar?ar:en;
+function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true},6000)}
+const bi=(p)=>p?`<p>${esc(p[0])}</p><p class="ar">${esc(p[1])}</p>`:"";
+function addItem(t){if(t&&!S.items.some(x=>x.t===t)){S.items.push({t,due:Date.now()+DAY,step:0});save()}}
+const due=()=>S.items.filter(x=>x.due<=Date.now());
+function applyLang(){document.body.classList.toggle("show-ar",S.ar);$("langBtn").textContent=S.ar?"English only":"عربي"}
+$("langBtn").onclick=()=>{S.ar=!S.ar;save();applyLang()};
+
+/* text helpers */
+const sylHTML=w=>w.includes("·")?'<span class="syl">'+w.split("·").map(s=>/[A-Z]/.test(s)&&s===s.toUpperCase()&&s.length>1?"<b>"+esc(s)+"</b>":esc(s)).join("·")+"</span>":esc(w);
+function speakable(t){t=String(t);if(t.includes("·"))return t.replace(/·/g,"").toLowerCase();
+  return t.replace(/[↗↘]/g,"").replace(/\s\/\s/g,", ").replace(/\b[A-Z]{2,}[a-z]*\b/g,w=>w==="TV"?w:w.toLowerCase()).replace(/\b([a-z]+)([A-Z]{2,})\b/g,(m,a,b)=>a+b.toLowerCase())}
+const norm=t=>String(t).toLowerCase().replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(Boolean);
+function align(target,said){const tn=target.map(w=>norm(w)[0]||""),sn=norm(said);
+  const L=Array.from({length:tn.length+1},()=>Array(sn.length+1).fill(0));
+  for(let i=tn.length-1;i>=0;i--)for(let j=sn.length-1;j>=0;j--)L[i][j]=tn[i]===sn[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const hit=tn.map(t=>!t);let i=0,j=0;
+  while(i<tn.length&&j<sn.length){if(!tn[i]){i++;continue}if(tn[i]===sn[j]){hit[i]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  return hit}
+
+/* ================= VOICE OUT ================= */
+let VOICES=[];
+function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang))}catch(e){VOICES=[]}
+  $("vSel").innerHTML=VOICES.length?VOICES.map((v,i)=>`<option value="${i}" ${v.name===S.voice?"selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join(""):"<option>Default voice</option>"}
+function pickVoice(){if(!VOICES.length)return null;return VOICES.find(v=>v.name===S.voice)||VOICES.find(v=>/en[-_]US/i.test(v.lang)&&/google|natural|enhanced/i.test(v.name))||VOICES.find(v=>/en[-_]US/i.test(v.lang))||VOICES[0]}
+function say(text,rate){rate=rate||S.rate;
+  return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(speakable(text));const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang="en-US";
+    u.rate=rate;u.onend=u.onerror=()=>res();speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){res()}})}
+function hush(){try{speechSynthesis.cancel()}catch(e){}}
+
+/* ================= MIC: speech to text ================= */
+function makeDict(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+  let rec=null,state="idle",userStop=false;const H={p:new Set(),f:new Set(),s:new Set()};
+  const emit=(k,e)=>H[k].forEach(h=>{try{h(e)}catch(x){}});
+  const set=(st,reason)=>{state=st;emit("s",reason?{state:st,reason}:{state:st})};
+  const sub=(k,h)=>{H[k].add(h);return()=>H[k].delete(h)};
+  return{
+    start(o){if(rec)return Promise.resolve();o=o||{};userStop=false;
+      return new Promise((res,rej)=>{let started=false,reason="stopped",fatal=false;rec=new SR();
+        rec.lang="en-US";rec.continuous=true;rec.interimResults=true;
+        rec.onstart=()=>{if(!started){started=true;set("listening");res()}};
+        rec.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){const t=r[0].transcript.trim();if(t)emit("f",{text:" "+t})}else interim+=r[0].transcript}emit("p",{text:interim})};
+        rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){reason="not_granted";fatal=true}else if(e.error!=="no-speech"&&e.error!=="aborted"){reason="upstream_error";fatal=true}};
+        rec.onend=()=>{if(o.keep&&!userStop&&!fatal&&started){try{rec.start();return}catch(x){}}
+          rec=null;emit("p",{text:""});set("idle",userStop?"stopped":reason);if(!started)rej({code:reason==="not_granted"?"not_granted":"upstream_error"})};
+        set("starting");try{rec.start()}catch(x){rec=null;set("idle","upstream_error");rej({code:"upstream_error"})}})},
+    stop(){userStop=true;if(rec)try{rec.stop()}catch(x){}return Promise.resolve()},
+    active(){return state!=="idle"},
+    onPartial:h=>sub("p",h),onFinal:h=>sub("f",h),onState:h=>sub("s",h)}}
+const dict=makeDict();
+function listen(btn,label,onDone,keep){
+  if(!dict){toast(T("Speech check needs Chrome. You can still record yourself and compare.","تقييم الكلام محتاج Chrome. تقدري برضه تسجلي صوتك وتقارني."));return}
+  if(dict.active()){dict.stop();return}
+  hush();let txt="";
+  const offF=dict.onFinal(e=>{txt+=e.text});
+  const offS=dict.onState(e=>{
+    if(e.state==="listening"){btn.classList.add("rec");btn.textContent=T("■ Done","■ خلصت")}
+    if(e.state==="idle"){btn.classList.remove("rec");btn.textContent=label;offF();offS();
+      if(e.reason==="not_granted")toast(T("Microphone blocked. Allow it in Chrome's site settings.","المايك مقفول. اسمحي بيه من إعدادات الموقع في Chrome."));
+      if(txt.trim())onDone(txt.trim());else if(e.reason==="stopped"||e.reason==="viewer_stopped")toast(T("I didn't hear anything. Try again, a bit louder.","ماسمعتش حاجة. جربي تاني بصوت أعلى شوية."))}});
+  dict.start({keep:!!keep}).catch(()=>{});
+}
+
+/* ================= RECORD YOURSELF ================= */
+let MR=null;const RECS={};
+async function record(btn,key,done){
+  if(MR&&MR.state==="recording"){MR.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast(T("Recording isn't supported in this browser. Use Chrome.","التسجيل مش مدعوم في المتصفح ده، استخدمي Chrome."));return}
+  hush();let st;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast(T("Microphone blocked. Allow it in Chrome to record.","المايك مقفول. اسمحي بيه في Chrome عشان تسجلي."));return}
+  const label=btn.textContent;const chunks=[];MR=new MediaRecorder(st);
+  MR.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  MR.onstop=()=>{st.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:MR.mimeType||"audio/webm"});MR=null;
+    if(RECS[key])URL.revokeObjectURL(RECS[key]);RECS[key]=URL.createObjectURL(blob);btn.classList.remove("rec");btn.textContent=label;
+    S.recs=(S.recs||0)+1;addXP(2);done&&done(blob)};
+  MR.start();btn.classList.add("rec");btn.textContent=T("■ Stop","■ وقفي");
+  setTimeout(()=>{if(MR&&MR.state==="recording")MR.stop()},90000);
+}
+function playRec(key){if(RECS[key]){hush();new Audio(RECS[key]).play().catch(()=>{})}}
+
+/* practice widget: listen, record, compare, check */
+function pw(text){return `<div class="pw" data-text="${esc(text)}"><button class="b alt sm" data-act="slow">🐢 Slow</button><button class="b alt sm" data-act="play">▶ Native</button><button class="b alt sm" data-act="rec">● Record</button><button class="b alt sm" data-act="me" ${RECS[text]?"":"disabled"}>▶ Me</button><button class="b sm" data-act="check">🎙 Check</button><div class="pw-res"></div></div>`}
+function checkResult(box,text,said){
+  const tw=speakable(text).replace(/[,.!?]/g," ").split(/\s+/).filter(Boolean),hit=align(tw,said),pct=Math.round(hit.filter(Boolean).length/tw.length*100);
+  S.checks=(S.checks||[]).concat(pct).slice(-50);addXP(pct>=80?5:2);if(pct<70)addItem(text);
+  box.innerHTML=`<div>${tw.map((w,i)=>`<span class="w ${hit[i]?"g":"r"}">${esc(w)}</span>`).join(" ")} <b>${pct}%</b></div><div class="hint" style="margin:2px 0 0;font-size:14px">${T("I heard","سمعت")}: “${esc(said)}”</div>`+
+   (pct>=85?`<div class="msg ok">${T("Clear! A native would understand you.","واضح! الـ Native هيفهمك.")}</div>`:`<div class="msg no">${T("Red words weren't clear. Listen with 🐢, record yourself and compare.","الكلمات الحمرا ماكانتش واضحة. اسمعيها بـ 🐢، وسجلي صوتك وقارني.")}</div>`)}
+document.addEventListener("click",e=>{
+  const s=e.target.closest("[data-say]");if(s){say(s.dataset.say,s.dataset.rate?+s.dataset.rate:undefined);return}
+  const b=e.target.closest("[data-act]");if(!b)return;const w=b.closest(".pw"),text=w.dataset.text,res=w.querySelector(".pw-res");
+  if(b.dataset.act==="slow")say(text,.65);
+  if(b.dataset.act==="play")say(text);
+  if(b.dataset.act==="rec")record(b,text,()=>{w.querySelector('[data-act="me"]').disabled=false;res.innerHTML=`<div class="hint" style="margin:0">${T("Now tap ▶ Native, then ▶ Me. What's different: linking, stress, or a sound?","دلوقتي دوسي ▶ Native وبعدين ▶ Me. إيه الفرق: الربط ولا الضغط ولا صوت معين؟")}</div>`});
+  if(b.dataset.act==="me")playRec(text);
+  if(b.dataset.act==="check")listen(b,"🎙 Check",said=>checkResult(res,text,said));
+});
+
+/* ================= AI (optional) ================= */
+const AIP={
+  none:{model:"",how:["No AI: everything except the three AI tools works.","من غير AI: كل حاجة شغالة ماعدا التلات أدوات بتوع الـAI."]},
+  gemini:{model:"gemini-flash-latest",how:['Open <a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a>, sign in with Google, tap <b>Create API key</b>, copy it and paste it below. Free, no card needed.','افتحي الرابط، وادخلي بحساب جوجل، ودوسي Create API key، وانسخي المفتاح والصقيه تحت. مجاني ومش محتاج فيزا.']},
+  groq:{model:"llama-3.3-70b-versatile",url:"https://api.groq.com/openai/v1",how:['Create a free key at <a href="https://console.groq.com/keys">console.groq.com/keys</a>. If the model is retired, pick any model from their list.','اعملي مفتاح مجاني من الرابط. ولو الموديل اتشال، اختاري أي موديل من القايمة عندهم.']},
+  openrouter:{model:"meta-llama/llama-3.3-70b-instruct:free",url:"https://openrouter.ai/api/v1",how:['Create a key at <a href="https://openrouter.ai/keys">openrouter.ai/keys</a> and use any model ending in <b>:free</b>.','اعملي مفتاح من الرابط، واستخدمي أي موديل اسمه بيخلص بـ :free.']},
+  custom:{model:"",url:"",how:["Any service with an OpenAI-style chat/completions API: enter its base URL, model and key.","أي خدمة بتشتغل بطريقة OpenAI: حطي الرابط والموديل والمفتاح."]}
+};
+let AI={p:"none",key:"",model:"",url:""};
+try{AI=Object.assign(AI,JSON.parse(localStorage.getItem("soundnative_ai")||"{}"))}catch(e){}
+function aiErr(e){const c=e&&e.code;toast(c==="no_key"?T("This tool needs AI. Add a free key in ⚙️ Settings.","الأداة دي محتاجة AI. حطي مفتاح مجاني من ⚙️ الإعدادات."):c==="bad_key"?T("Your AI key isn't working. Check it in ⚙️ Settings.","مفتاح الـAI مش شغال. راجعيه في ⚙️ الإعدادات."):c==="rate_limited"?T("Free limit reached. Wait a minute and try again.","وصلتي للحد المجاني. استني دقيقة وجربي تاني."):c==="bad_model"?T("That model isn't available. Change it in ⚙️ Settings.","الموديل ده مش متاح. غيّريه في ⚙️ الإعدادات."):T("The AI isn't answering. Check your internet and try again.","الـAI مش بيرد. اتأكدي من النت وجربي تاني."))}
+function parseJSON(t){t=String(t||"").trim();try{return JSON.parse(t)}catch(e){}
+  const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f)try{return JSON.parse(f[1])}catch(e){}
+  const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a>=0&&a<b)try{return JSON.parse(t.slice(a,b+1))}catch(e){}throw {code:"invalid_json"}}
+async function aiRaw(prompt){
+  if(AI.p==="none"||!AI.key)throw {code:"no_key"};
+  const model=AI.model||AIP[AI.p].model,content=prompt+"\n\nAnswer with valid JSON only.";let r;
+  try{
+    if(AI.p==="gemini")r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":AI.key},body:JSON.stringify({contents:[{role:"user",parts:[{text:content}]}],generationConfig:{responseMimeType:"application/json",temperature:.7}})});
+    else{const base=(AI.p==="custom"?AI.url:AIP[AI.p].url).replace(/\/+$/,"");
+      const go=rf=>fetch(base+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+AI.key},body:JSON.stringify(Object.assign({model,messages:[{role:"user",content}],temperature:.7},rf?{response_format:{type:"json_object"}}:{}))});
+      r=await go(true);if(r.status===400)r=await go(false)}
+  }catch(e){throw {code:"network"}}
+  if(r.status===401||r.status===403)throw {code:"bad_key"};if(r.status===429)throw {code:"rate_limited"};if(r.status===404)throw {code:"bad_model"};if(!r.ok)throw {code:"upstream"};
+  const d=await r.json();
+  const text=AI.p==="gemini"?((((d.candidates||[])[0]||{}).content||{}).parts||[]).map(x=>x.text||"").join(""):(((d.choices||[])[0]||{}).message||{}).content||"";
+  if(!text)throw {code:"upstream"};return text}
+async function ai(prompt){try{return parseJSON(await aiRaw(prompt))}catch(e){aiErr(e);throw e}}
+
+/* ================= NAV ================= */
+let cur="today";
+function go(k){cur=k;hush();document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+k));
+  $("nav").innerHTML=NAV.map(([n,a])=>`<button data-k="${n}" class="${n===cur?"on":""}">${a}</button>`).join("");
+  if(k==="today")renderToday();if(KIND[k]&&$(k+"-lesson").hidden)renderList(k);if(k==="review")renderReview()}
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;if(KIND[k]){$(k+"-lesson").hidden=true;}go(k);window.scrollTo({top:0,behavior:"smooth"})});
+
+/* ================= LESSONS ================= */
+function renderList(k){const L=KIND[k];
+  $(k+"-list").innerHTML=L.map((l,i)=>`<button class="lcard ${S.done[k+i]?"done":""}" data-open="${k}:${i}"><span class="num">${T("Lesson","درس")} ${i+1}</span><b>${esc(l.t)}</b>${l.ipa?`<span class="ipa">${esc(l.ipa)}</span>`:""}<span class="ar">${esc(l.ta)}</span>${S.done[k+i]?'<span class="tick">✓</span>':""}</button>`).join("");
+  $(k+"-list").hidden=false;$(k+"-lesson").hidden=true;if(k==="linking")$("explainBox").hidden=false}
+document.addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(!o)return;const [k,i]=o.dataset.open.split(":");openLesson(k,+i)});
+function openLesson(k,i){
+  if(cur!==k)go(k);const l=KIND[k][i],box=$(k+"-lesson");
+  $(k+"-list").hidden=true;box.hidden=false;if(k==="linking")$("explainBox").hidden=true;
+  box.innerHTML=`<button class="back" data-back="${k}">← ${T("All lessons","كل الدروس")}</button>
+  <h2>${esc(l.t)} ${l.ipa?`<span class="ipa">${esc(l.ipa)}</span>`:""}</h2><p class="ar">${esc(l.ta)}</p>
+  <div class="card"><h3>${k==="sounds"?"How to say it":"The rule"}</h3>${bi(l.how)}</div>
+  <div class="card why"><h3>Why it happens</h3>${bi(l.why)}</div>
+  ${l.tip?`<div class="card"><h3>💡 Coach's tip</h3>${bi(l.tip)}</div>`:""}
+  ${l.pairs?`<h3>Hear the difference</h3><p class="hint">Tap each word. Then try saying both.</p><p class="ar">دوسي على كل كلمة، وبعدين جربي تقولي الاتنين.</p><div class="pairs">${l.pairs.map(p=>`<div class="pair"><button data-say="${esc(p[0])}" data-rate="0.8">${esc(p[0])}</button><button data-say="${esc(p[1])}" data-rate="0.8">${esc(p[1])}</button></div>`).join("")}</div>`:""}
+  <h3>Listen, record, compare</h3>
+  <p class="hint">🐢 slow → ▶ native → ● record yourself → ▶ hear yourself → 🎙 check.</p>
+  ${l.ex.map(x=>`<div class="ex"><div class="ex-t">${sylHTML(x[0])}</div>${x[1]?`<div class="sl">sounds like: <b>${esc(x[1])}</b></div>`:""}${x[2]?`<p class="ar">${esc(x[2])}</p>`:""}${pw(x[0])}</div>`).join("")}
+  ${l.quiz!=="none"?`<h3>Quick test</h3><div class="quiz" id="quiz-${k}"></div>`:""}
+  <div class="row" style="margin-top:20px"><button class="b sun" data-done="${k}:${i}">${S.done[k+i]?"✓ Done":"✓ Mark lesson done (+20 XP)"}</button>${i+1<KIND[k].length?`<button class="b alt" data-open="${k}:${i+1}">Next lesson →</button>`:""}</div>`;
+  const q=$("quiz-"+k);
+  if(q){if(l.quiz==="pairs")pairQuiz(q,l.pairs);if(l.quiz==="stress")stressQuiz(q,l.items);if(l.quiz==="choose")chooseQuiz(q,l.items)}
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.addEventListener("click",e=>{
+  const bk=e.target.closest("[data-back]");if(bk){hush();renderList(bk.dataset.back);return}
+  const d=e.target.closest("[data-done]");if(d){const [k,i]=d.dataset.done.split(":");if(!S.done[k+i]){S.done[k+i]=1;addXP(20)}d.textContent="✓ Done";}
+});
+
+/* quizzes */
+function finish(box,ok,n,again){box.innerHTML=`<div class="big">${ok}/${n}</div><p class="msg ${ok>=n*.7?"ok":"no"}">${ok>=n*.7?T("Great ears!","ودنك ممتازة!"):T("Listen to the examples again, then retry.","اسمعي الأمثلة تاني وجربي كمان مرة.")}</p><div class="row"><button class="b alt">${T("Try again","جربي تاني")}</button></div>`;box.querySelector("button").onclick=again;addXP(ok*2)}
+function pairQuiz(box,pairs){let n=0,ok=0;const N=6;
+  const next=()=>{if(n>=N)return finish(box,ok,N,()=>pairQuiz(box,pairs));const p=pick(pairs),w=pick(p);
+    box.innerHTML=`<p class="hint" style="margin:0">${n+1}/${N} · ${T("Which word do you hear?","سامعة أنهي كلمة؟")}</p><div class="row"><button class="b" data-say="${esc(w)}" data-rate="0.85">▶ Play again</button></div><div class="opts">${shuffle(p).map(o=>`<button>${esc(o)}</button>`).join("")}</div>`;
+    say(w,.85);
+    box.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{if(box.dataset.lock)return;box.dataset.lock=1;const good=b.textContent===w;
+      box.querySelectorAll(".opts button").forEach(x=>{if(x.textContent===w)x.classList.add("ok")});if(!good){b.classList.add("no");addItem(p[0]+" / "+p[1])}else ok++;
+      n++;setTimeout(()=>{delete box.dataset.lock;next()},1100)})};
+  box.innerHTML=`<p>${T("You'll hear one word from a pair. Pick the one you heard.","هتسمعي كلمة من الاتنين، اختاري اللي سمعتيها.")}</p><button class="b">▶ Start</button>`;box.querySelector("button").onclick=next}
+function stressQuiz(box,items){let n=0,ok=0;const its=shuffle(items).slice(0,6),N=its.length;
+  const next=()=>{if(n>=N)return finish(box,ok,N,()=>stressQuiz(box,items));const w=its[n],syl=w.split("·"),ans=syl.findIndex(s=>/[A-Z]/.test(s)&&s===s.toUpperCase()&&s.length>1);
+    box.innerHTML=`<p class="hint" style="margin:0">${n+1}/${N} · ${T("Tap the STRESSED syllable. Use ▶ if you need help.","دوسي على المقطع المضغوط. استخدمي ▶ لو محتاجة مساعدة.")}</p><div class="row"><button class="b alt" data-say="${esc(w)}" data-rate="0.8">▶ Hear it</button></div><div class="sylq">${syl.map((s,i)=>`<button data-i="${i}">${esc(s.toLowerCase())}</button>`).join("")}</div>`;
+    box.querySelectorAll(".sylq button").forEach(b=>b.onclick=()=>{if(box.dataset.lock)return;box.dataset.lock=1;const good=+b.dataset.i===ans;
+      box.querySelector(`.sylq [data-i="${ans}"]`).classList.add("ok");if(!good){b.classList.add("no");addItem(w)}else ok++;say(w,.8);
+      n++;setTimeout(()=>{delete box.dataset.lock;next()},1400)})};
+  next()}
+function chooseQuiz(box,items){let n=0,ok=0;const its=shuffle(items).slice(0,6),N=its.length;
+  const next=()=>{if(n>=N)return finish(box,ok,N,()=>chooseQuiz(box,items));const it=its[n];
+    box.innerHTML=`<p class="hint" style="margin:0">${n+1}/${N}</p><div class="ex-t">${esc(it.q)}</div>${it.say?`<div class="row"><button class="b alt" data-say="${esc(it.say)}">▶ Listen</button></div>`:""}<div class="opts">${shuffle(it.o).map(o=>`<button data-v="${esc(o)}">${sylHTML(o)}</button>`).join("")}</div>`;
+    if(it.say&&n>0)say(it.say);
+    box.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{if(box.dataset.lock)return;box.dataset.lock=1;const good=b.dataset.v===it.a;
+      box.querySelectorAll(".opts button").forEach(x=>{if(x.dataset.v===it.a)x.classList.add("ok")});if(!good){b.classList.add("no");addItem(it.say||it.a)}else ok++;
+      if(!it.say)say(it.a,.85);n++;setTimeout(()=>{delete box.dataset.lock;next()},1300)})};
+  next()}
+
+/* explain any sentence (AI) */
+$("exGo").onclick=async()=>{const s=$("exIn").value.trim().slice(0,300);if(!s)return;$("exGo").disabled=true;$("exOut").innerHTML=`<p class="hint">${T("Thinking…","بيفكر…")}</p>`;
+  try{const r=await ai(`You are an expert American English pronunciation coach for an Egyptian learner. Explain how a native speaker says this sentence in natural, fast speech: "${s}"
+Return JSON: {"sounds":"the whole sentence written as it sounds, e.g. whaddaya wanna do-wabou-dit","stress":"the sentence with stressed syllables or words in CAPITALS","parts":[{"words":"the words","sounds":"how they sound","rule":"short name of the rule, e.g. linking consonant to vowel, flap T, weak form, elision, t+y=ch","en":"one short sentence explaining why","ar":"the same explanation in Egyptian Arabic"}],"tip_en":"one practice tip","tip_ar":"the tip in Egyptian Arabic"} with 2 to 6 parts.`);
+    const parts=Array.isArray(r.parts)?r.parts:[];
+    $("exOut").innerHTML=`<div class="ex"><div class="hint" style="margin:0">Sounds like</div><div class="ex-t" style="color:var(--bad)">${esc(r.sounds||"")}</div><div class="hint" style="margin:6px 0 0">Stress</div><div class="ex-t">${esc(r.stress||"")}</div>${pw(s)}</div>`+
+      parts.map(p=>`<div class="ex"><b>${esc(p.words||"")}</b> → <span class="sl"><b>${esc(p.sounds||"")}</b></span> <span class="ipa">· ${esc(p.rule||"")}</span><p>${esc(p.en||"")}</p><p class="ar">${esc(p.ar||"")}</p></div>`).join("")+
+      (r.tip_en?`<div class="card why"><p>💡 ${esc(r.tip_en)}</p><p class="ar">${esc(r.tip_ar||"")}</p></div>`:"");addXP(3)}
+  catch(e){$("exOut").innerHTML=""}$("exGo").disabled=false};
+$("exIn").addEventListener("keydown",e=>{if(e.key==="Enter")$("exGo").click()});
+
+/* ================= READING ================= */
+let rdView="map",rdRate=.95,rdStop=false;
+const plain=m=>m.replace(/[\^~]/g,"").replace(/‿/g," ").replace(/\s*\/\s*/g," ").replace(/\s+/g," ").trim();
+const groups=m=>m.split(/\s\/\s/);
+function mapHTML(g){return esc(g).replace(/\^([^\^]+)\^/g,'<b class="st">$1</b>').replace(/~([^~]+)~/g,'<span class="wk">$1</span>').replace(/‿/g,'<span class="lk">‿</span>')}
+function renderRead(){
+  const P=PASSAGES[S.rd%PASSAGES.length];
+  $("rdList").innerHTML=PASSAGES.map((p,i)=>`<button class="${i===S.rd%PASSAGES.length?"on":""}" data-i="${i}">${esc(p.ti)}</button>`).join("");
+  const gs=groups(P.m);
+  $("rdText").innerHTML=rdView==="map"?gs.map((g,i)=>`<span class="grp" data-g="${i}">${mapHTML(g)}</span>`).join(' <span class="ps">/</span> '):gs.map((g,i)=>`<span class="grp" data-g="${i}">${plain(g).split(" ").map(w=>`<span class="w">${esc(w)}</span>`).join(" ")}</span>`).join(" ");
+  $("rdLegend").hidden=rdView!=="map";$("rdAr").textContent=P.ar||"";$("rdMsg").textContent="";
+  $("rdPw").innerHTML=pw(plain(P.m));
+  $("rdNotes").innerHTML=(P.n||[]).map(n=>`<div class="ex" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="b alt sm" data-say="${esc(n[0])}">▶</button><b>${esc(n[0])}</b> → <span class="sl"><b>${esc(n[1])}</b></span></div>`).join("");
+}
+$("rdList").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.rd=+b.dataset.i;save();rdStop=true;hush();renderRead()}});
+$("rdView").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rdView=b.dataset.v;[...$("rdView").children].forEach(x=>x.classList.toggle("on",x===b));renderRead()});
+$("rdSpeed").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rdRate=+b.dataset.r;[...$("rdSpeed").children].forEach(x=>x.classList.toggle("on",x===b))});
+async function readGroups(echo,btn,label){
+  if(btn.dataset.on){rdStop=true;hush();return}
+  rdStop=false;btn.dataset.on=1;btn.textContent=T("■ Stop","■ وقفي");
+  const P=PASSAGES[S.rd%PASSAGES.length],gs=groups(P.m),els=[...$("rdText").querySelectorAll(".grp")];
+  for(let i=0;i<gs.length&&!rdStop;i++){els.forEach(x=>x.classList.remove("now"));els[i]&&els[i].classList.add("now");await say(plain(gs[i]),rdRate);
+    if(echo&&!rdStop)await sleep(Math.max(1600,plain(gs[i]).split(" ").length*520))}
+  els.forEach(x=>x.classList.remove("now"));delete btn.dataset.on;btn.textContent=label;if(!rdStop)addXP(echo?5:2)}
+$("rdPlay").onclick=()=>readGroups(false,$("rdPlay"),"▶ Listen");
+$("rdEcho").onclick=()=>readGroups(true,$("rdEcho"),"🔁 Echo: repeat each part");
+$("rdCheck").onclick=()=>listen($("rdCheck"),"🎙 Read aloud & check",said=>{
+  if(rdView!=="plain"){rdView="plain";[...$("rdView").children].forEach(x=>x.classList.toggle("on",x.dataset.v==="plain"));renderRead()}
+  const ws=[...$("rdText").querySelectorAll(".w")],hit=align(ws.map(w=>w.textContent),said);
+  ws.forEach((w,i)=>{w.classList.toggle("g",hit[i]);w.classList.toggle("r",!hit[i])});
+  const pct=Math.round(hit.filter(Boolean).length/ws.length*100);S.checks=(S.checks||[]).concat(pct).slice(-50);addXP(Math.round(pct/10));
+  $("rdMsg").className="msg "+(pct>=85?"ok":"no");$("rdMsg").textContent=pct+"% · "+(pct>=85?T("Very clear reading!","قراية واضحة جداً!"):T("Tap Native map to see the red parts, then try Echo.","افتحي Native map وشوفي الأجزاء الحمرا، وجربي Echo."))},true);
+$("rdGen").onclick=async()=>{$("rdGen").disabled=true;$("rdGenMsg").textContent=T("Writing…","بيكتب…");
+  const topics=["a job interview","a team meeting","ordering food","a trip abroad","a phone call with a client","a weekend plan","a short presentation","shopping for clothes","meeting a new colleague","a doctor's visit"];
+  try{const r=await ai(`Write a natural, everyday English text (60-80 words, B1 level) about ${pick(topics)}, for an Egyptian learner practising native pronunciation.
+Mark it as a "native map" using ONLY these marks: ^STRESSED^ around the stressed syllable of each content word (e.g. ^TEA^, to^DAY^, ^MEET^ing), ~word~ around weak function words (to, and, of, for, a, can, are, was), ‿ instead of a space where words link (consonant to vowel, vowel to vowel), and " / " between thought groups. Do not add any other symbols.
+Return JSON: {"ti":"short title","ar":"translation in Egyptian Arabic","m":"the marked text","n":[["words","how they sound"]] (5-7 items of linking or reductions)}`);
+    if(!r||typeof r.m!=="string"||plain(r.m).split(" ").length<10)throw {code:"bad"};
+    PASSAGES.push({ti:"✨ "+String(r.ti||"New text").slice(0,40),ar:String(r.ar||""),m:r.m.replace(/<[^>]*>/g,""),n:(Array.isArray(r.n)?r.n:[]).filter(x=>Array.isArray(x)).map(x=>[String(x[0]),String(x[1])])});
+    S.rd=PASSAGES.length-1;renderRead();$("rdGenMsg").textContent=""}
+  catch(e){$("rdGenMsg").textContent=""}$("rdGen").disabled=false};
+
+/* ================= WORD FAMILIES ================= */
+let W=null;
+function showWF(){const f=WF[S.wf%WF.length];
+  $("wfList").innerHTML=WF.map((x,i)=>`<button class="${i===S.wf%WF.length?"on":""}" data-i="${i}">${x.r}</button>`).join("");
+  $("wfRoot").textContent=f.r;
+  $("wfForms").innerHTML=f.f.map(x=>`<button class="form" data-say="${esc(x[0])}" data-rate="0.8"><i style="background:${TAG[x[1]]}">${x[1]}</i>${sylHTML(x[0])}<span class="ar" style="display:block">${esc(x[2])}</span></button>`).join("");
+  const others=shuffle(WF.filter(x=>x!==f)).slice(0,2);
+  W={qs:f.q.map(q=>[q,f]).concat(others.map(o=>[pick(o.q),o])),i:0};showWQ()}
+function showWQ(){const [q,f]=W.qs[W.i];$("wfProg").textContent=(W.i+1)+" / "+W.qs.length+(f!==WF[S.wf%WF.length]?" · review: "+f.r:"");
+  $("wfQ").textContent=q[0];$("wfMsg").textContent="";$("wfNext").hidden=true;
+  $("wfOpts").innerHTML=shuffle(f.f.map(x=>x[0])).map(o=>`<button data-v="${esc(o.replace(/·/g,"").toLowerCase())}">${sylHTML(o)}</button>`).join("")}
+$("wfList").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.wf=+b.dataset.i;save();showWF()}});
+$("wfRoot").onclick=()=>say(WF[S.wf%WF.length].r,.8);
+$("wfOpts").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!$("wfNext").hidden)return;const [q,f]=W.qs[W.i],ok=b.dataset.v===q[1];
+  [...$("wfOpts").children].forEach(x=>{if(x.dataset.v===q[1])x.classList.add("ok")});
+  const full=q[0].replace("___",q[1]);if(ok)addXP(10);else{b.classList.add("no");addItem(full)}
+  const form=f.f.find(x=>x[0].replace(/·/g,"").toLowerCase()===q[1]);
+  $("wfMsg").className="msg "+(ok?"ok":"no");$("wfMsg").innerHTML=(ok?"✓ ":"✗ ")+sylHTML(form[0])+" · "+form[1]+`<span class="ar"> = ${esc(form[2])}</span>`;
+  say(full);$("wfNext").hidden=false});
+$("wfNext").onclick=()=>{W.i++;if(W.i<W.qs.length)showWQ();else{S.wf=(S.wf+1)%WF.length;save();showWF();$("wfMsg").className="msg ok";$("wfMsg").textContent=T("🎉 Family done! Here's the next one.","🎉 خلصتي العيلة دي! ودي اللي بعدها.")}};
+
+/* ================= VOICE ================= */
+$("twisters").innerHTML=TWISTERS.map(t=>`<div class="ex"><div class="ex-t">${esc(t)}</div>${pw(t)}</div>`).join("");
+const BASE=plain(PASSAGES[0].m);$("baseText").textContent=BASE;
+$("baseNative").onclick=()=>say(BASE);
+function baseList(){let L=[];try{L=JSON.parse(localStorage.getItem("soundnative_base")||"[]")}catch(e){}return L}
+function renderBase(){const L=baseList();$("baseList").innerHTML=L.length?L.map((x,i)=>`<div class="ex" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${i===0?T("Day 1","أول يوم"):T("Latest","آخر تسجيل")}</b><span class="hint" style="margin:0">${esc(x.d)}</span><audio controls src="${x.a}" style="max-width:100%"></audio></div>`).join(""):`<p class="hint">${T("No recordings yet.","لسه مفيش تسجيلات.")}</p>`}
+$("baseRec").onclick=()=>record($("baseRec"),"__base",blob=>{const fr=new FileReader();fr.onload=()=>{let L=baseList();const item={d:today(),a:fr.result};L=L.length?[L[0],item]:[item];
+  try{localStorage.setItem("soundnative_base",JSON.stringify(L))}catch(e){toast(T("Recording too long to save. Try a shorter one.","التسجيل طويل ومش هيتحفظ. جربي واحد أقصر."))}renderBase()};fr.readAsDataURL(blob)});
+
+/* ================= SCENES ================= */
+let scShow="Suits";
+$("scList").innerHTML=SCENES.map((x,i)=>`<div class="scene"><span class="show">${x[0]}</span><b>${esc(x[1])}</b><span class="hint" style="margin:0">You'll learn: ${esc(x[2])}</span><span class="ar">${esc(x[4])}</span><div class="row" style="margin-top:4px"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[3])}">▶ Find on YouTube</a><button class="b alt sm" data-scene="${i}">✓ Worked on it</button></div></div>`).join("");
+$("scList").addEventListener("click",e=>{const b=e.target.closest("[data-scene]");if(!b)return;b.textContent="🎉";b.disabled=true;addXP(20)});
+$("scShow").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;scShow=b.dataset.s;[...$("scShow").children].forEach(x=>x.classList.toggle("on",x===b))});
+$("scGo").onclick=async()=>{const text=$("scIn").value.trim().slice(0,1200);if(!text){$("scMsg").textContent=T("Paste a line first.","الصقي جملة الأول.");return}
+  $("scGo").disabled=true;$("scMsg").textContent=T("Breaking it down…","بيفك الجمل…");
+  try{const r=await ai(`An Egyptian learner heard these lines in a scene from ${scShow} and wants to pronounce and understand them like a native:
+"""${text}"""
+Split into separate lines (max 6). For each give: t (the line, cleaned up), sounds (how natives actually say it at full speed, with linking and reductions), secrets (short names of the connected-speech rules used, e.g. flap T, linking, weak form, t+y=ch, elision, gonna), en (short explanation of the tricky part), ar (meaning and explanation in Egyptian Arabic).
+Return JSON: {"lines":[{"t":"","sounds":"","secrets":"","en":"","ar":""}],"tip_en":"","tip_ar":""}`);
+    const L=(Array.isArray(r.lines)?r.lines:[]).slice(0,6).filter(l=>l&&l.t);if(!L.length)throw 0;
+    $("scOut").innerHTML=L.map(l=>`<div class="ex"><div class="ex-t">${esc(l.t)}</div><div class="sl">sounds like: <b>${esc(l.sounds||"")}</b></div>${l.secrets?`<div class="ipa">${esc(l.secrets)}</div>`:""}<p>${esc(l.en||"")}</p><p class="ar">${esc(l.ar||"")}</p>${pw(String(l.t))}<div class="row"><button class="b alt sm" data-add="${esc(l.t)}">⭐ Add to review</button></div></div>`).join("")+(r.tip_en?`<div class="card why"><p>💡 ${esc(r.tip_en)}</p><p class="ar">${esc(r.tip_ar||"")}</p></div>`:"");
+    $("scMsg").textContent="";addXP(5)}
+  catch(e){$("scMsg").textContent=""}$("scGo").disabled=false};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;addItem(b.dataset.add);b.textContent="✓ Added";b.disabled=true});
+
+/* ================= REVIEW ================= */
+function renderReview(){const q=due(),c=$("rvCard");
+  if(!q.length){c.innerHTML=`<p style="margin:0">${T("Nothing to review today 🎉","مفيش مراجعة النهارده 🎉")}</p><p class="hint" style="margin:6px 0 0">${T("Words and sentences you miss in tests and checks come here automatically.","الكلمات والجمل اللي بتغلطي فيها في الاختبارات والتقييم بتيجي هنا لوحدها.")} ${S.items.length?S.items.length+" "+T("saved.","محفوظين."):""}</p>`;return}
+  const it=q[0],iv=[1,3,7,14,30,60];
+  c.innerHTML=`<p class="hint" style="margin:0">${q.length} ${T("waiting","مستنيين")}</p><div class="ex-t" style="margin-top:6px">${sylHTML(it.t)}</div>${it.t.includes(" / ")?it.t.split(" / ").map(w=>`<button class="b alt sm" data-say="${esc(w)}" data-rate="0.8" style="margin:6px 6px 0 0">▶ ${esc(w)}</button>`).join(""):pw(it.t)}
+  <div class="row"><button class="b" id="rvEasy">${T("Got it","سهلة")}</button><button class="b sun" id="rvHard">${T("Still hard","لسه صعبة")}</button></div>`;
+  $("rvEasy").onclick=()=>{it.step=Math.min(it.step+1,5);it.due=Date.now()+iv[it.step]*DAY;addXP(3);renderReview()};
+  $("rvHard").onclick=()=>{it.step=0;it.due=Date.now()+DAY;save();renderReview()}}
+
+/* ================= TODAY ================= */
+function nextLesson(k){const L=KIND[k];const i=L.findIndex((_,j)=>!S.done[k+j]);return i<0?Math.floor(Math.random()*L.length):i}
+function renderToday(){
+  const t=[["sounds","1 · Sound"],["linking","2 · Linking secret"],["stress","3 · Stress & rhythm"]].map(([k,lab])=>{const i=nextLesson(k),l=KIND[k][i];
+    return `<button class="tile ${S.done[k+i]?"done":""}" data-open="${k}:${i}"><span class="k">${lab}</span><b>${esc(l.t)}</b><span class="ar">${esc(l.ta)}</span></button>`}).join("");
+  const P=PASSAGES[S.rd%PASSAGES.length],f=WF[S.wf%WF.length],dn=due().length;
+  $("plan").innerHTML=t+`<button class="tile" data-go="reading"><span class="k">4 · Read like a native</span><b>${esc(P.ti)}</b><span class="hint" style="margin:0">Listen → Echo → Read aloud</span></button>
+   <button class="tile" data-go="families"><span class="k">5 · Word family</span><b>${esc(f.r)}</b><span class="hint" style="margin:0">${f.f.length} words</span></button>
+   <button class="tile" data-go="review"><span class="k">6 · Review</span><b>${dn?dn+" waiting":"All clear 🎉"}</b></button>
+   <button class="tile" data-go="scenes"><span class="k">Bonus · Suits &amp; The Office</span><b>One scene</b><span class="hint" style="margin:0">Shadow 2–3 lines</span></button>`;
+  const total=SOUNDS.length+LINKS.length+STRESS.length,done=Object.keys(S.done).length,ch=S.checks||[],avg=ch.length?Math.round(ch.slice(-10).reduce((a,b)=>a+b,0)/Math.min(10,ch.length)):0;
+  $("stats").innerHTML=[[done+"/"+total,"lessons done","درس خلصتيه"],[avg?avg+"%":"—","clear speech (last 10 checks)","وضوح كلامك (آخر ١٠)"],[S.recs||0,"recordings","تسجيل"],[S.items.length,"in review","في المراجعة"]].map(x=>`<div class="stat"><b>${esc(x[0])}</b><span>${x[1]}</span><span class="ar" style="display:block">${x[2]}</span></div>`).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){go(b.dataset.go);window.scrollTo({top:0,behavior:"smooth"})}});
+
+/* ================= SETTINGS ================= */
+function renderAISet(){const c=AIP[AI.p];$("aiP").value=AI.p;$("aiHow").innerHTML=`<p class="hint" style="margin:0">${c.how[0]}</p><p class="ar">${esc(c.how[1])}</p>`;
+  $("aiUrlBox").hidden=AI.p!=="custom";$("aiKey").value=AI.key||"";$("aiModel").value=AI.model||c.model;$("aiUrl").value=AI.url||"";$("aiKey").disabled=$("aiModel").disabled=AI.p==="none"}
+$("aiP").onchange=()=>{AI.p=$("aiP").value;AI.model="";renderAISet()};
+$("aiSave").onclick=async()=>{AI={p:$("aiP").value,key:$("aiKey").value.trim(),model:$("aiModel").value.trim(),url:$("aiUrl").value.trim()};
+  try{localStorage.setItem("soundnative_ai",JSON.stringify(AI))}catch(e){}
+  if(AI.p==="none"){$("aiMsg").textContent="✓ Saved";return}
+  $("aiMsg").textContent="Testing…";$("aiSave").disabled=true;
+  try{const j=parseJSON(await aiRaw('Return JSON: {"ok":true,"hi":"a short friendly hello"}'));$("aiMsg").textContent="✓ Working! "+String(j.hi||"")}
+  catch(e){$("aiMsg").textContent="";aiErr(e)}$("aiSave").disabled=false};
+$("vSel").onchange=()=>{const v=VOICES[+$("vSel").value];if(v){S.voice=v.name;save()}};
+$("vTest").onclick=()=>say("Hi! Let's work on your pronunciation today. Turn it off, pick it up, what do you want?");
+$("bkOut").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="sound-native-backup-"+today()+".json";document.body.append(a);a.click();a.remove();$("bkMsg").className="msg ok";$("bkMsg").textContent="✓ Downloaded"};
+$("bkIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const v=JSON.parse(await f.text());if(!v||typeof v!=="object"||!v.days)throw 0;S=Object.assign(S,v);save();renderHead();applyLang();$("bkMsg").className="msg ok";$("bkMsg").textContent="✓ Restored"}catch(x){$("bkMsg").className="msg no";$("bkMsg").textContent="That file isn't a Sound Native backup."}};
+
+/* ================= BOOT ================= */
+applyLang();renderHead();loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
+renderAISet();renderRead();showWF();renderBase();go("today");
+}
+</script>
+</body>
+</html>
