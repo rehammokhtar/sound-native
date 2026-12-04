@@ -971,8 +971,8 @@ const KP=[["bear","🐻","pear","🍐"],["fan","🪭","van","🚐"],["ship","�
 const KB=[["cat","🐱"],["dog","🐶"],["sun","☀️"],["pig","🐷"],["bed","🛏️"],["hat","🎩"],["bus","🚌"],["cup","☕"],["pen","🖊️"],["box","📦"],["fox","🦊"],["hen","🐔"],["leg","🦵"],["web","🕸️"],["six","6️⃣"],["ten","🔟"],["map","🗺️"],["bat","🦇"],["ship","🚢"],["fish","🐟"],["chick","🐤"],["duck","🦆"],["tree","🌳"],["car","🚗"],["ring","💍"],["moon","🌙"]];
 const KT=["the","I","to","you","said","was","are","he","she","my","they","of","we","me","no","go"];
 const KSN=[["I can see a cat.","🐱"],["The dog is big.","🐶"],["Look at the sun.","☀️"],["I like red apples.","🍎"],["Sit on the mat.","🧘"],["Can I have it?","🙋"],["Come and play!","⚽"],["She has a hat.","👒"],["The fish is in the water.","🐟"],["Thank you very much!","🙏"]];
-const KST={1:[["words","🐾","Picture words","كلمات بالصور"],["find","👀","Find it!","دوّر عليها"],["sounds","🔤","First sounds","أول أصوات"],["pairs","👂","Which one?","أنهي واحدة؟"],["say","🎤","Say it!","قولها"],["chants","🎵","Sing along","غني معانا"]],
- 2:[["sounds","🔤","Letter sounds","أصوات الحروف"],["blend","🔗","Blend it","ركّب الكلمة"],["pairs","👂","Tricky sounds","أصوات صعبة"],["read","📖","Read & say","اقرا وقول"],["tricky","⭐","Tricky words","كلمات لازم تتحفظ"],["sentences","💬","Sentences","جمل"],["chants","🎵","Chants","أغاني"]]};
+const KST={1:[["words","🐾","Picture words","كلمات بالصور"],["find","👀","Find it!","دوّر عليها"],["sounds","🔤","First sounds","أول أصوات"],["pairs","👂","Which one?","أنهي واحدة؟"],["say","🎤","Say it!","قولها"]],
+ 2:[["sounds","🔤","Letter sounds","أصوات الحروف"],["blend","🔗","Blend it","ركّب الكلمة"],["pairs","👂","Tricky sounds","أصوات صعبة"],["read","📖","Read & say","اقرا وقول"],["tricky","⭐","Tricky words","كلمات لازم تتحفظ"],["sentences","💬","Sentences","جمل"]]};
 const STICK=["🦄","🚀","🌈","🦖","🍦","🎈","🐬","🏆","🌟","🦋","🎁","🐼","🍭","🚂","🧸","🐳","🌻","🎨"];
 const CHEERS=["Great job!","Well done!","Super!","Amazing!","You did it!","Fantastic!"];
 let KS={list:[],cur:0};
@@ -1296,7 +1296,7 @@ function weakHTML(){const w=[];
   return `<div class="card why"><h3>🎯 Your weak spots</h3><p class="ar">دي الدروس اللي محتاجة تعيديها. دوسي على أي واحد.</p><div class="row">${w.slice(0,6).map(x=>x[1]).join("")}</div></div>`}
 
 /* ================= UPDATES & WHAT'S NEW ================= */
-const APP_VER="15";
+const APP_VER="16";
 function renderTodayExtra(){let seen="";try{seen=localStorage.getItem("soundnative_ver")||""}catch(e){}
   let h="";
   h+=S.level?`<div class="card"><b>📋 Level check (${esc(S.level.d)}):</b> Sounds ${S.level.snd}% · Linking ${S.level.lnk}% · Stress ${S.level.str}% <button class="b alt sm" data-earopen="level">Redo</button></div>`
@@ -1362,7 +1362,7 @@ function kDecodable(step,must){const L=new Set(kLearned(step));return KWB.filter
 function kNextStep(){const k=kid(),M=kMax(k.lv);for(let i=1;i<=M;i++)if(!(k.steps||{})[i])return i;return M}
 function kTodayHTML(){const k=kid(),day=Math.floor(Date.now()/DAY),ks=Object.keys(KW),topic=ks[day%ks.length];
   return `<div class="card" style="margin-top:12px"><h3 style="margin:0">☀️ Today's 10 minutes</h3><p class="arx">خطة النهارده، بالترتيب:</p><div class="row">
-  <button class="b sm" data-kgo="journey">1 · 🗺️ Step ${kNextStep()}</button><button class="b sm" data-kgo="words" data-topic="${topic}">2 · ${KWE[topic]} ${topic}</button><button class="b sm" data-kgo="stories">3 · 📚 Story</button><button class="b sm" data-kgo="chants">4 · 🎵 Song</button></div></div>`}
+  <button class="b sm" data-kgo="journey">1 · 🗺️ Step ${kNextStep()}</button><button class="b sm" data-kgo="words" data-topic="${topic}">2 · ${KWE[topic]} ${topic}</button></div></div>`}
 function kJourney(box,lv){const k=kid(),M=kMax(lv);k.steps=k.steps||{};
   box.innerHTML=`<h2>🗺️ Sound journey</h2><p class="arx">الطفل بيتعلم الأصوات بالترتيب، مرحلة ورا مرحلة. كل مرحلة فيها أصوات جديدة وألعاب، ولما ينجح في اختبار المرحلة بياخد شارة 🏅 والمرحلة اللي بعدها بتتفتح.</p>
   <div class="kgrid">${KJ.slice(0,M).map((s,i)=>{const open=i===0||k.steps[i]||k.open,done=k.steps[i+1];
