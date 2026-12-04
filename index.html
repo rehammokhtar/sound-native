@@ -1007,7 +1007,11 @@ function kMatch(t,said){const a=t.toLowerCase().replace(/[^a-z]/g,"");
 const DIG=["sh","ch","th","ng","ee","oo","ar","ck","qu"];
 function graph(w){const o=[];w=String(w).toLowerCase();for(let i=0;i<w.length;){const t3=w.slice(i,i+3),t2=w.slice(i,i+2);if(DIG.includes(t3)){o.push(t3);i+=3}else if(DIG.includes(t2)){o.push(t2);i+=2}else{o.push(w[i]);i++}}return o}
 const kPh=g=>(KL.find(x=>x[0]===g)||[g,g])[1];
-const kSnd=l=>say(`${l[1]}... ${l[1]}... ${l[2]}`,.75);
+const SNDS=new Set("s a t p i n m d g o c k ck e u r h b f l j v w x y z qu sh ch th ng ee oo ai oa ie ar or er ou oi ue ow ay ear dh uu schwa".split(" ")),SND={};
+function playSnd(g){return new Promise(res=>{if(!SNDS.has(g))return say(kPh(g),.7).then(res);try{hush();let a=SND[g];if(!a)a=SND[g]=new Audio("sounds/"+g+".mp3");a.currentTime=0;let done=0;const fin=()=>{if(!done){done=1;res()}};a.onended=fin;a.onerror=()=>say(kPh(g),.7).then(fin);setTimeout(fin,4000);a.play().catch(()=>say(kPh(g),.7).then(fin))}catch(e){res()}})}
+const snd2=g=>playSnd(g).then(()=>sleep(350)).then(()=>playSnd(g));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-snd]");if(b)snd2(b.dataset.snd)});
+const kSnd=l=>snd2(l[0]).then(()=>sleep(350)).then(()=>say(l[2],.75));
 function popEl(b){b.classList.add("pop");setTimeout(()=>b.classList.remove("pop"),400)}
 
 function renderKids(){if(!KS.list.length)return kForm();if(!kid())KS.cur=0;kHead();kHome()}
@@ -1066,10 +1070,10 @@ function kSoundGame(box,lv,L){let n=0;const N=6;const uniq=L.filter((x,i,a)=>a.f
   box._next=()=>{if(n>=N){kDone("sounds");return kEnd(box,()=>kSoundGame(box,lv,L))}
    const opts=shuffle(uniq).slice(0,3),t=pick(opts);n++;
    box.innerHTML=`<h2>Which one starts with… <span class="hint">${n}/${N}</span></h2>
-   <div class="row"><button class="b" data-say="${t[1]}... ${t[1]}" data-rate="0.75">🔊 ${lv==2?esc(t[0]):"Listen"}</button></div>
+   <div class="row"><button class="b" data-snd="${t[0]}">🔊 ${lv==2?esc(t[0]):"Listen"}</button></div>
    <div class="pics">${opts.map(o=>`<button class="pic" data-w="${o[2]}"><span>${o[3]}</span></button>`).join("")}</div>
    <p class="arx">اسمعوا الصوت، وبعدين دوسوا على الصورة اللي اسمها بيبدأ بيه.</p>`;
-   say(`${t[1]}... ${t[1]}`,.75);tapGame(box,t[2],()=>say(`${t[1]}... ${t[2]}`,.75).then(cheer))};
+   snd2(t[0]);tapGame(box,t[2],()=>playSnd(t[0]).then(()=>say(t[2],.75)).then(cheer))};
   box._next()}
 function kPairs(box,lv){const P=lv==1?KP.slice(0,5):KP;let n=0;const N=8;
   box.innerHTML=`<h2>${lv==1?"Which one?":"Tricky sounds"}</h2><p class="arx">الكلمات دي شبه بعض، وصوت واحد بس هو اللي بيفرق بينهم، وده الصوت اللي العرب بيغلطوا فيه. اسمعوهم الأول وبعدين العبوا.</p>
@@ -1101,10 +1105,10 @@ function kBlend(box,given){const items=Array.isArray(given)?given:shuffle(KB).sl
    <div class="bigpic"><span class="hid" id="kE">${e||"✨"}</span><b class="hid" id="kW">${w}</b></div>
    <div class="row" style="justify-content:center"><button class="b sun" id="kBl">🔗 Blend</button><button class="b alt" id="kNx" hidden>Next ›</button></div>`;
    const tk=[...box.querySelectorAll(".tk")];
-   box.querySelector(".tiles-k").onclick=ev=>{const b=ev.target.closest(".tk");if(b){popEl(b);say(kPh(gs[+b.dataset.i]),.7)}};
+   box.querySelector(".tiles-k").onclick=ev=>{const b=ev.target.closest(".tk");if(b){popEl(b);playSnd(gs[+b.dataset.i])}};
    $("kBl").onclick=async()=>{$("kBl").disabled=true;
-     for(let i=0;i<gs.length;i++){tk.forEach(x=>x.classList.remove("on"));tk[i].classList.add("on");await say(kPh(gs[i]),.7);await sleep(150)}
-     tk.forEach(x=>x.classList.add("on"));await say(w,.7);$("kE").classList.remove("hid");$("kW").classList.remove("hid");
+     for(let i=0;i<gs.length;i++){tk.forEach(x=>x.classList.remove("on"));tk[i].classList.add("on");await playSnd(gs[i]);await sleep(150);if(!box.isConnected||!$("kE"))return}
+     tk.forEach(x=>x.classList.add("on"));await say(w,.7);if(!$("kE"))return;$("kE").classList.remove("hid");$("kW").classList.remove("hid");
      if($("kNx").hidden){star(1);cheer()}$("kBl").disabled=false;$("kNx").hidden=false};
    $("kNx").onclick=()=>{n++;next()}};
   next()}
@@ -1313,8 +1317,8 @@ function weakHTML(){const w=[];
   return `<div class="card why"><h3>🎯 Your weak spots</h3><p class="ar">دي الدروس اللي محتاجة تعيديها. دوسي على أي واحد.</p><div class="row">${w.slice(0,6).map(x=>x[1]).join("")}</div></div>`}
 
 /* ================= UPDATES & WHAT'S NEW ================= */
-const APP_VER="4";
-const NEWS=[["Kids: a sound journey in 7 steps with badges, 170+ picture words, everyday phrases, 6 stories, spelling and a parents' report","الأطفال: رحلة أصوات في ٧ مراحل بشارات، وأكتر من ١٧٠ كلمة بالصور، وجمل يومية، و٦ قصص، ولعبة تهجي، وتقرير للأهل"],
+const APP_VER="5";
+const NEWS=[["Kids: every sound is now a real recording (sss, mmm, puh…), not the phone voice","الأطفال: كل صوت بقى تسجيل حقيقي مش صوت الموبايل"],["Kids: a sound journey in 7 steps with badges, 170+ picture words, everyday phrases, 6 stories, spelling and a parents' report","الأطفال: رحلة أصوات في ٧ مراحل بشارات، وأكتر من ١٧٠ كلمة بالصور، وجمل يومية، و٦ قصص، ولعبة تهجي، وتقرير للأهل"],
  ["You: 👂 Ear gym (level check, sound training, dictation), 💼 Work English and your weak spots","إنتي: 👂 Ear gym (اختبار مستوى، وتدريب ودن، وإملاء)، و 💼 إنجليزي الشغل، ونقط ضعفك"],
  ["13 new lessons (J vs G, -s endings, NG, moving vowels, contractions, phrasal verbs…) and 7 new reading texts","١٣ درس جديد (J و G، و ‎-s، و NG، والحروف اللي بتتحرك، والاختصارات، والـ phrasal verbs…) و٧ نصوص قراية جديدة"],
  ["Updates now arrive by themselves: tap “Update now” when you see it","التحديثات بقت بتوصل لوحدها: دوسي \"حدّثي دلوقتي\" لما تظهرلك"]];
@@ -1423,9 +1427,9 @@ function kPicRound(tg){const P=allPics(),first=P.filter(([w])=>kPh(graph(w)[0])=
 function kHear(box,lv,gs,n){let i=0;const N=6;
   box._next=()=>{if(!box.isConnected)return;if(i>=N){kDone("hear");return kEnd(box,()=>kHear(box,lv,gs,n))}
    const tg=pick(gs),r=kPicRound(tg),ph=kPh(tg);i++;
-   box.innerHTML=`<h2>Which one ${r.pos}… <span class="hint">${i}/${N}</span></h2><div class="row"><button class="b" data-say="${ph}... ${ph}" data-rate="0.75">🔊 ${lv==2?esc(tg):"Listen"}</button></div>
+   box.innerHTML=`<h2>Which one ${r.pos}… <span class="hint">${i}/${N}</span></h2><div class="row"><button class="b" data-snd="${tg}">🔊 ${lv==2?esc(tg):"Listen"}</button></div>
    <div class="pics">${r.opts.map(([w,e])=>`<button class="pic" data-w="${esc(w)}"><span>${e}</span>${lv==2?`<b>${esc(w)}</b>`:""}</button>`).join("")}</div><p class="arx">اسمعوا الصوت، ودوسوا على الصورة اللي فيها الصوت ده.</p>`;
-   say(`${ph}... ${ph}`,.75);box._wrong=()=>kWeak(tg);tapGame(box,r.t[0],()=>say(`${ph}... ${r.t[0]}`,.75).then(cheer))};
+   snd2(tg);box._wrong=()=>kWeak(tg);tapGame(box,r.t[0],()=>playSnd(tg).then(()=>say(r.t[0],.75)).then(cheer))};
   box._next()}
 function kTest(box,lv,n){const s=KJ[n-1];let i=0,ok=0;const N=8,pool=kLearned(n);
   const next=()=>{if(!box.isConnected)return;
@@ -1434,14 +1438,14 @@ function kTest(box,lv,n){const s=KJ[n-1];let i=0,ok=0;const N=8,pool=kLearned(n)
     <div class="row" style="justify-content:center"><button class="b sun" id="kAgain">🔁 Try again</button><button class="b alt" id="kMore">🗺️ Journey</button></div></div>`;
     $("kAgain").onclick=()=>kTest(box,lv,n);$("kMore").onclick=()=>kOpen("journey");return}
    const tg=pick(s.g),ph=kPh(tg);i++;
-   const lock=(good,b,right)=>{box.dataset.lock=1;if(good){ok++;b.classList.add("right");cheer()}else{oops(b);kWeak(tg);right&&right.classList.add("right");say(`${ph}... ${KL.find(x=>x[0]===tg)[2]}`,.75)}setTimeout(()=>{delete box.dataset.lock;next()},1600)};
+   const lock=(good,b,right)=>{box.dataset.lock=1;if(good){ok++;b.classList.add("right");cheer()}else{oops(b);kWeak(tg);right&&right.classList.add("right");playSnd(tg).then(()=>say(KL.find(x=>x[0]===tg)[2],.75))}setTimeout(()=>{delete box.dataset.lock;next()},1600)};
    if(lv==1){const r=kPicRound(tg);
-    box.innerHTML=`<h2>🏅 Step test <span class="hint">${i}/${N}</span></h2><div class="row"><button class="b" data-say="${ph}... ${ph}" data-rate="0.75">🔊 Listen</button></div><div class="pics">${r.opts.map(([w,e])=>`<button class="pic" data-w="${esc(w)}"><span>${e}</span></button>`).join("")}</div><p class="arx">الطفل يسمع الصوت ويدوس على الصورة اللي فيها الصوت ده.</p>`;
-    say(`${ph}... ${ph}`,.75);
+    box.innerHTML=`<h2>🏅 Step test <span class="hint">${i}/${N}</span></h2><div class="row"><button class="b" data-snd="${tg}">🔊 Listen</button></div><div class="pics">${r.opts.map(([w,e])=>`<button class="pic" data-w="${esc(w)}"><span>${e}</span></button>`).join("")}</div><p class="arx">الطفل يسمع الصوت ويدوس على الصورة اللي فيها الصوت ده.</p>`;
+    snd2(tg);
     box.querySelector(".pics").onclick=e=>{const b=e.target.closest(".pic");if(!b||box.dataset.lock)return;lock(b.dataset.w===r.t[0],b,box.querySelector(`.pic[data-w="${CSS.escape(r.t[0])}"]`))};return}
    const opts=shuffle([tg,...shuffle(pool.filter(g=>kPh(g)!==kPh(tg))).slice(0,2)]);
-   box.innerHTML=`<h2>🏅 Step test <span class="hint">${i}/${N}</span></h2><div class="row"><button class="b" data-say="${ph}... ${ph}" data-rate="0.75">🔊 Listen</button></div><div class="pics">${opts.map(g=>`<button class="pic word" data-w="${g}"><b style="font-size:40px">${g}</b></button>`).join("")}</div><p class="arx">الطفل يسمع الصوت ويدوس على الحروف بتاعته.</p>`;
-   say(`${ph}... ${ph}`,.75);
+   box.innerHTML=`<h2>🏅 Step test <span class="hint">${i}/${N}</span></h2><div class="row"><button class="b" data-snd="${tg}">🔊 Listen</button></div><div class="pics">${opts.map(g=>`<button class="pic word" data-w="${g}"><b style="font-size:40px">${g}</b></button>`).join("")}</div><p class="arx">الطفل يسمع الصوت ويدوس على الحروف بتاعته.</p>`;
+   snd2(tg);
    box.querySelector(".pics").onclick=e=>{const b=e.target.closest(".pic");if(!b||box.dataset.lock)return;lock(b.dataset.w===tg,b,box.querySelector(`.pic[data-w="${tg}"]`))}};
   next()}
 function kBuild(box,lv,id,given){const items=given||shuffle(KB).slice(0,5);let n=0;
@@ -1453,9 +1457,9 @@ function kBuild(box,lv,id,given){const items=given||shuffle(KB).slice(0,5);let n
    <div class="tiles-k" id="kTiles">${tiles.map((g,j)=>`<button class="tk" data-j="${j}">${g}</button>`).join("")}</div>`;
    say(w,.75);
    $("kTiles").onclick=ev=>{const b=ev.target.closest("[data-j]");if(!b||b.disabled||pos>=gs.length)return;const g=tiles[+b.dataset.j];
-    if(g===gs[pos]){say(kPh(g),.7);const sl=$("kSlots").children[pos];sl.textContent=g;sl.classList.add("on");b.disabled=true;b.style.visibility="hidden";pos++;
+    if(g===gs[pos]){playSnd(g);const sl=$("kSlots").children[pos];sl.textContent=g;sl.classList.add("on");b.disabled=true;b.style.visibility="hidden";pos++;
       if(pos===gs.length){star(1);setTimeout(()=>{say(w,.75).then(cheer);n++;setTimeout(next,2300)},600)}}
-    else{oops(b);kWeak(gs[pos]);say(kPh(gs[pos]),.7)}}};
+    else{oops(b);kWeak(gs[pos]);playSnd(gs[pos])}}};
   next()}
 function kPhrases(box,lv){let c=0;kDone("phrases");
   const draw=()=>{const C=KPH[c];
