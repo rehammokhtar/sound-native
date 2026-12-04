@@ -346,19 +346,6 @@ ol.steps{margin:6px 0 0;padding-left:22px}
   <p class="arx">قسم للأطفال من الصفر بطريقة الـ Phonics اللي بتتعلم في مدارس إنجلترا وأمريكا: الطفل بيتعلم <b>صوت</b> الحرف الأول مش اسمه. كل طفل ليه نجومه وملصقاته.</p>
   <div id="kTop"></div>
   <div id="kBody"></div>
-  <div class="card kparents">
-    <h3>👨‍👩‍👧 Parents' corner</h3>
-    <ul class="arx" style="padding-right:18px;padding-left:0">
-      <li><b>١٠ دقايق كل يوم</b> أحسن من ساعة مرة في الأسبوع. وقفي وهو لسه مبسوط، قبل ما يزهق.</li>
-      <li>قولي <b>صوت</b> الحرف مش اسمه: s بتتقال "سسس" مش "إس"، و t بتتقال "ت" قصيرة مش "تي".</li>
-      <li>اقعدي قصاده عشان يشوف بقك: الشفايف مقفولة مع p و b، والسنان على الشفة مع f و v، واللسان برا مع th.</li>
-      <li>p فيها نفخة هوا: حطي إيده قدام بقك وقولي pear، وبعدين bear من غير نفخة.</li>
-      <li>ماتقوليش "غلط". لو قال كلمة غلط، قوليها إنتي صح بابتسامة: "Yes, a bear! b-b-bear".</li>
-      <li><b>المستوى الصغير:</b> ابدئي بـ Picture words و Find it. <b>المستوى الكبير:</b> Letter sounds، وبعدين Blend it.</li>
-      <li>صوت الموبايل آلي، وبيقول الأصوات اللي لوحدها (زي "puh") بشكل تقريبي. فبعد ما تسمعوا الكلمة، قوليها إنتي بوضوح وخليه يعيد وراكي.</li>
-      <li>المايك بيفهم صوت الأطفال أصعب من الكبار. لو قال الكلمة كويس والمايك مافهمش، دوسي 👍.</li>
-    </ul>
-  </div>
 </section>
 
 <section class="panel set" id="p-settings">
@@ -1036,7 +1023,7 @@ function kDone(id){const k=kid();k.done=k.done||{};k.done[k.lv+id]=(k.done[k.lv+
 function kOpen(id){hush();const lv=kid().lv;
   $("kBody").innerHTML=`<button class="back" id="kBack">← All games</button><div id="kStage"></div>`;
   $("kBack").onclick=()=>{hush();kHome()};
-  ({words:kWords,find:kFind,sounds:kSounds,pairs:kPairs,say:kSayIt,read:kSayIt,blend:kBlend,tricky:kTricky,sentences:kSent,chants:kChants,journey:kJourney,build:kBuild,phrases:kPhrases,stories:kStories,report:kReport})[id]($("kStage"),lv,id);
+  ({words:kWords,find:kFind,sounds:kSounds,pairs:kPairs,say:kSayIt,read:kSayIt,blend:kBlend,tricky:kTricky,sentences:kSent,chants:kSongs,chant2:kChants,journey:kJourney,build:kBuild,phrases:kPhrases,stories:kStories,report:kReport})[id]($("kStage"),lv,id);
   window.scrollTo({top:$("kBody").offsetTop-10,behavior:"smooth"})}
 function kEnd(box,again){box.innerHTML=`<div class="kend"><div style="font-size:90px">🏆</div><h2>You did it!</h2><p class="arx" style="text-align:center">برافو! خلص اللعبة. ممكن يلعبها تاني أو يختار لعبة تانية.</p><div class="row" style="justify-content:center"><button class="b sun" id="kAgain">🔁 Play again</button><button class="b alt" id="kMore">🎮 More games</button></div></div>`;
   star(2);say("You did it! Great job!",.9);$("kAgain").onclick=again;$("kMore").onclick=kHome}
@@ -1135,6 +1122,14 @@ function kSent(box,given){const items=Array.isArray(given)?given:shuffle(KSN).sl
      box.querySelectorAll(".ksent .w").forEach((x,i)=>{x.classList.toggle("g",hit[i]);x.classList.toggle("r",!hit[i])});
      if(hit.filter(Boolean).length/ws.length>=.6)win();else{$("kMsg").className="msg no";$("kMsg").textContent="Good try! Listen and read again 💪"}})};
   next()}
+
+const KSONGS=[["Twinkle Twinkle Little Star","⭐",1],["ABC Song","🔤",1],["Head Shoulders Knees and Toes","🧍",1],["Old MacDonald Had a Farm","🐄",1],["Baby Shark","🦈",1],["The Wheels on the Bus","🚌",1],["Row Row Row Your Boat","🚣",1],["Five Little Ducks","🦆",1],["Phonics Song","🔡",2],["If You're Happy and You Know It","😊",2],["Itsy Bitsy Spider","🕷️",2],["Days of the Week Song","📅",2],["Rainbow Colors Song","🌈",2],["Hokey Pokey","🙌",2],["Sight Words Song","⭐",2]];
+function kSongs(box,lv){const L=KSONGS.filter(x=>x[2]==lv);
+  box.innerHTML=`<h2>🎤 Sing along</h2><p class="arx">أغاني أطفال حقيقية بمزيكا، من قناة YouTube. اضغطي أغنية وهتفتح في YouTube، واتفرجوا على الكلام واغنوا معاها.</p>
+  <div class="kgrid">${L.map((x,i)=>`<button class="ktile" data-sg="${i}"><span class="ke">${x[1]}</span><b>${esc(x[0])}</b></button>`).join("")}</div><div id="kSP"></div>`;
+  box.querySelector(".kgrid").onclick=e=>{const b=e.target.closest("[data-sg]");if(!b)return;const x=L[+b.dataset.sg],q=encodeURIComponent(x[0]+" for kids lyrics");
+   $("kSP").innerHTML=`<div class="card"><h3>${x[1]} ${esc(x[0])}</h3><a class="b sun" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${q}">▶ Play on YouTube</a>
+   <p class="arx"><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">▶ بعد الأغنية ارجعي للأبلكيشن بزرار الرجوع</a></p></div>`;star(1);$("kSP").scrollIntoView({behavior:"smooth"})}}
 function kChants(box,lv){const C=KC.filter(c=>lv==2||c.lv==1);let cur=0,stop=false;
   box.innerHTML=`<h2>${lv==1?"Sing along":"Chants"}</h2><p class="arx">اسمعوا السطر، وفي الوقفة قولوه بنفس الإيقاع. وصقفوا مع الكلام 👏، لأن الإيقاع ده بيعلّم الطفل يربط الكلام زي الأجانب.</p>
   <div class="chips" id="kCL">${C.map((c,i)=>`<button data-i="${i}" class="${i?"":"on"}">${c.e} ${c.t}</button>`).join("")}</div><div class="card" id="kCT"></div>`;
@@ -1317,8 +1312,8 @@ function weakHTML(){const w=[];
   return `<div class="card why"><h3>🎯 Your weak spots</h3><p class="ar">دي الدروس اللي محتاجة تعيديها. دوسي على أي واحد.</p><div class="row">${w.slice(0,6).map(x=>x[1]).join("")}</div></div>`}
 
 /* ================= UPDATES & WHAT'S NEW ================= */
-const APP_VER="5";
-const NEWS=[["Kids: every sound is now a real recording (sss, mmm, puh…), not the phone voice","الأطفال: كل صوت بقى تسجيل حقيقي مش صوت الموبايل"],["Kids: a sound journey in 7 steps with badges, 170+ picture words, everyday phrases, 6 stories, spelling and a parents' report","الأطفال: رحلة أصوات في ٧ مراحل بشارات، وأكتر من ١٧٠ كلمة بالصور، وجمل يومية، و٦ قصص، ولعبة تهجي، وتقرير للأهل"],
+const APP_VER="6";
+const NEWS=[["Kids: real songs (YouTube) and free picture stories (StoryWeaver); Parents' corner moved to the Parents report","الأطفال: أغاني حقيقية وقصص ملونة مجانية، وركن الأهل بقى في صفحة للأهل بس"],["Kids: every sound is now a real recording (sss, mmm, puh…), not the phone voice","الأطفال: كل صوت بقى تسجيل حقيقي مش صوت الموبايل"],["Kids: a sound journey in 7 steps with badges, 170+ picture words, everyday phrases, 6 stories, spelling and a parents' report","الأطفال: رحلة أصوات في ٧ مراحل بشارات، وأكتر من ١٧٠ كلمة بالصور، وجمل يومية، و٦ قصص، ولعبة تهجي، وتقرير للأهل"],
  ["You: 👂 Ear gym (level check, sound training, dictation), 💼 Work English and your weak spots","إنتي: 👂 Ear gym (اختبار مستوى، وتدريب ودن، وإملاء)، و 💼 إنجليزي الشغل، ونقط ضعفك"],
  ["13 new lessons (J vs G, -s endings, NG, moving vowels, contractions, phrasal verbs…) and 7 new reading texts","١٣ درس جديد (J و G، و ‎-s، و NG، والحروف اللي بتتحرك، والاختصارات، والـ phrasal verbs…) و٧ نصوص قراية جديدة"],
  ["Updates now arrive by themselves: tap “Update now” when you see it","التحديثات بقت بتوصل لوحدها: دوسي \"حدّثي دلوقتي\" لما تظهرلك"]];
@@ -1474,7 +1469,7 @@ function kPhrases(box,lv){let c=0;kDone("phrases");
      if(hit.filter(Boolean).length/tw.length>=.5){msg.className="msg ok";msg.textContent="⭐ Great!";star(1);cheer()}else{msg.className="msg no";msg.textContent="Good try! Listen and try again 💪";say(en,.8)}})}}
 function kStories(box,lv){
   box.innerHTML=`<h2>📚 Stories</h2><p class="arx">${lv==1?"قصص قصيرة يسمعها الطفل وهو بيتفرج على الصور. اقلبي الصفحة بـ ▶.":"الطفل يحاول يقرا الصفحة لوحده الأول، وبعدين يسمعها، وبعدين يقراها بصوت عالي والمايك يقيّمه."}</p>
-  <div class="kgrid">${KSTO.map((s,i)=>`<button class="ktile" data-si="${i}"><span class="ke">${s.e}</span><b>${esc(s.t)}</b></button>`).join("")}</div>`;
+  <div class="kgrid">${KSTO.map((s,i)=>`<button class="ktile" data-si="${i}"><span class="ke">${s.e}</span><b>${esc(s.t)}</b></button>`).join("")}</div><div class="card"><h3>🌍 Hundreds more free picture stories</h3><p class="arx">StoryWeaver: مكتبة مجانية بقصص ملونة برسومات حقيقية، وفيها قصص Read-Along بتتقري بصوت والكلمة بتنور. اختاري مستوى ${lv==1?"1 (Level 1)":"2 (Level 2)"}.</p><a class="b sun" target="_blank" rel="noopener" href="https://storyweaver.org.in/en/stories?languages=English&levels=${lv}">📖 Open StoryWeaver</a></div>`;
   box.querySelector(".kgrid").onclick=e=>{const b=e.target.closest("[data-si]");if(b)kStory(box,lv,KSTO[+b.dataset.si])}}
 function kStory(box,lv,s){let p=0;
   const page=()=>{if(!box.isConnected)return;if(p>=s.p.length)return quiz(0);const [e,t]=s.p[p],ws=t.split(" ");
@@ -1499,7 +1494,19 @@ function kReport(box){const k=kid(),days=Object.keys(k.days||{}),wk=Object.entri
   <div class="stats">${st("⭐ "+(k.stars||0),"stars","نجمة")}${st(days.length,"days practised","يوم اتدرب فيه")}${st(passed.filter(Boolean).length+"/"+M,"journey badges 🏅","مراحل خلصها")}${st((k.stickers||[]).length,"stickers","ملصق")}</div>
   <div class="card"><h3>🗺️ Sound journey</h3>${KJ.slice(0,M).map((s,i)=>`<p>${passed[i]?"🏅":"⬜"} Step ${i+1}: <b>${s.g.join(" ")}</b></p>`).join("")}</div>
   <div class="card why"><h3>👀 Sounds to practise</h3>${wk.length?wk.map(([g,c])=>`<p><b>${esc(g)}</b> · ${c}× <span class="arx" style="display:inline">${esc(KM[g]||"")}</span></p>`).join("")+'<p class="arx">ركزي على الأصوات دي ٥ دقايق في اليوم: قوليها قدامه وخليه يشوف بقك، وبعدين العبوا لعبة المرحلة بتاعتها.</p>':'<p class="arx">لسه مفيش أخطاء متسجلة. أول ما الطفل يلعب أكتر، الأصوات اللي بيغلط فيها هتظهر هنا.</p>'}</div>
-  <div class="card"><h3>📅 Last 14 days</h3><div style="font-size:22px;letter-spacing:4px">${Array.from({length:14},(_,i)=>(k.days||{})[new Date(Date.now()-(13-i)*DAY).toISOString().slice(0,10)]?"🟩":"⬜").join("")}</div><p class="arx">الهدف: مربعات خضرا كتير. ١٠ دقايق كل يوم أحسن من ساعة مرة واحدة.</p></div>`;
+  <div class="card"><h3>📅 Last 14 days</h3><div style="font-size:22px;letter-spacing:4px">${Array.from({length:14},(_,i)=>(k.days||{})[new Date(Date.now()-(13-i)*DAY).toISOString().slice(0,10)]?"🟩":"⬜").join("")}</div><p class="arx">الهدف: مربعات خضرا كتير. ١٠ دقايق كل يوم أحسن من ساعة مرة واحدة.</p></div><div class="card kparents">
+    <h3>👨‍👩‍👧 Parents' corner</h3>
+    <ul class="arx" style="padding-right:18px;padding-left:0">
+      <li><b>١٠ دقايق كل يوم</b> أحسن من ساعة مرة في الأسبوع. وقفي وهو لسه مبسوط، قبل ما يزهق.</li>
+      <li>قولي <b>صوت</b> الحرف مش اسمه: s بتتقال "سسس" مش "إس"، و t بتتقال "ت" قصيرة مش "تي".</li>
+      <li>اقعدي قصاده عشان يشوف بقك: الشفايف مقفولة مع p و b، والسنان على الشفة مع f و v، واللسان برا مع th.</li>
+      <li>p فيها نفخة هوا: حطي إيده قدام بقك وقولي pear، وبعدين bear من غير نفخة.</li>
+      <li>ماتقوليش "غلط". لو قال كلمة غلط، قوليها إنتي صح بابتسامة: "Yes, a bear! b-b-bear".</li>
+      <li><b>المستوى الصغير:</b> ابدئي بـ Picture words و Find it. <b>المستوى الكبير:</b> Letter sounds، وبعدين Blend it.</li>
+      <li>صوت الموبايل آلي، وبيقول الأصوات اللي لوحدها (زي "puh") بشكل تقريبي. فبعد ما تسمعوا الكلمة، قوليها إنتي بوضوح وخليه يعيد وراكي.</li>
+      <li>المايك بيفهم صوت الأطفال أصعب من الكبار. لو قال الكلمة كويس والمايك مافهمش، دوسي 👍.</li>
+    </ul>
+  </div>`;
   kDone("report")}
 
 /* ================= BOOT ================= */
