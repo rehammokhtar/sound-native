@@ -1312,8 +1312,8 @@ function weakHTML(){const w=[];
   return `<div class="card why"><h3>🎯 Your weak spots</h3><p class="ar">دي الدروس اللي محتاجة تعيديها. دوسي على أي واحد.</p><div class="row">${w.slice(0,6).map(x=>x[1]).join("")}</div></div>`}
 
 /* ================= UPDATES & WHAT'S NEW ================= */
-const APP_VER="6";
-const NEWS=[["Kids: real songs (YouTube) and free picture stories (StoryWeaver); Parents' corner moved to the Parents report","الأطفال: أغاني حقيقية وقصص ملونة مجانية، وركن الأهل بقى في صفحة للأهل بس"],["Kids: every sound is now a real recording (sss, mmm, puh…), not the phone voice","الأطفال: كل صوت بقى تسجيل حقيقي مش صوت الموبايل"],["Kids: a sound journey in 7 steps with badges, 170+ picture words, everyday phrases, 6 stories, spelling and a parents' report","الأطفال: رحلة أصوات في ٧ مراحل بشارات، وأكتر من ١٧٠ كلمة بالصور، وجمل يومية، و٦ قصص، ولعبة تهجي، وتقرير للأهل"],
+const APP_VER="7";
+const NEWS=[["Kids: real picture books you can read inside the app (Internet Archive / Pratham Books)","الأطفال: كتب قصص حقيقية بتتقري جوا الأبلكيشن"],["Kids: real songs (YouTube) and free picture stories (StoryWeaver); Parents' corner moved to the Parents report","الأطفال: أغاني حقيقية وقصص ملونة مجانية، وركن الأهل بقى في صفحة للأهل بس"],["Kids: every sound is now a real recording (sss, mmm, puh…), not the phone voice","الأطفال: كل صوت بقى تسجيل حقيقي مش صوت الموبايل"],["Kids: a sound journey in 7 steps with badges, 170+ picture words, everyday phrases, 6 stories, spelling and a parents' report","الأطفال: رحلة أصوات في ٧ مراحل بشارات، وأكتر من ١٧٠ كلمة بالصور، وجمل يومية، و٦ قصص، ولعبة تهجي، وتقرير للأهل"],
  ["You: 👂 Ear gym (level check, sound training, dictation), 💼 Work English and your weak spots","إنتي: 👂 Ear gym (اختبار مستوى، وتدريب ودن، وإملاء)، و 💼 إنجليزي الشغل، ونقط ضعفك"],
  ["13 new lessons (J vs G, -s endings, NG, moving vowels, contractions, phrasal verbs…) and 7 new reading texts","١٣ درس جديد (J و G، و ‎-s، و NG، والحروف اللي بتتحرك، والاختصارات، والـ phrasal verbs…) و٧ نصوص قراية جديدة"],
  ["Updates now arrive by themselves: tap “Update now” when you see it","التحديثات بقت بتوصل لوحدها: دوسي \"حدّثي دلوقتي\" لما تظهرلك"]];
@@ -1467,10 +1467,14 @@ function kPhrases(box,lv){let c=0;kDone("phrases");
    const b=e.target.closest("[data-ph]");if(!b)return;const en=b.dataset.ph,msg=b.closest(".ex").querySelector(".msg");
    listen(b,"🎤 Say it",said=>{const tw=en.replace(/[,.!?]/g," ").split(/\s+/).filter(Boolean),hit=align(tw,said);
      if(hit.filter(Boolean).length/tw.length>=.5){msg.className="msg ok";msg.textContent="⭐ Great!";star(1);cheer()}else{msg.className="msg no";msg.textContent="Good try! Listen and try again 💪";say(en,.8)}})}}
-function kStories(box,lv){
-  box.innerHTML=`<h2>📚 Stories</h2><p class="arx">${lv==1?"قصص قصيرة يسمعها الطفل وهو بيتفرج على الصور. اقلبي الصفحة بـ ▶.":"الطفل يحاول يقرا الصفحة لوحده الأول، وبعدين يسمعها، وبعدين يقراها بصوت عالي والمايك يقيّمه."}</p>
-  <div class="kgrid">${KSTO.map((s,i)=>`<button class="ktile" data-si="${i}"><span class="ke">${s.e}</span><b>${esc(s.t)}</b></button>`).join("")}</div><div class="card"><h3>🌍 Hundreds more free picture stories</h3><p class="arx">StoryWeaver: مكتبة مجانية بقصص ملونة برسومات حقيقية، وفيها قصص Read-Along بتتقري بصوت والكلمة بتنور. اختاري مستوى ${lv==1?"1 (Level 1)":"2 (Level 2)"}.</p><a class="b sun" target="_blank" rel="noopener" href="https://storyweaver.org.in/en/stories?languages=English&levels=${lv}">📖 Open StoryWeaver</a></div>`;
-  box.querySelector(".kgrid").onclick=e=>{const b=e.target.closest("[data-si]");if(b)kStory(box,lv,KSTO[+b.dataset.si])}}
+const KBK=[["1.0-24wit-wasnt-me","It Wasn't Me",1],["1.0-35wknight-times","Night Times",1],["1.0-60wcome-back-cat","Come Back, Cat",1],["1.1-68wclever-pig","Clever Pig",1],["1.1-85wwhat-is-it","What Is It?",1],["big-or-small","Big or Small",1],["GrandmasGlasses","Grandma's Glasses",2],["the-best-thing-ever","The Best Thing Ever",2],["WhyHipposHaveNoHair0","Why Hippos Have No Hair",2],["curiousbabyelephant-sil","Curious Baby Elephant",2],["how-we-save-food","How We Save Food",2],["every-drop-counts","Every Drop Counts",2]];
+function kStories(box,lv){const L=KBK.filter(x=>x[2]==lv);
+  box.innerHTML=`<h2>📚 Story books</h2><p class="arx">كتب قصص ملونة حقيقية من مكتبة مجانية (Pratham Books / Internet Archive). اختاري كتاب، واقلبي الصفحات بالأسهم. ${lv==1?"كلمات قليلة في الصفحة، واقراها مع الطفل بصوت عالي.":"الطفل يقرا الصفحة بنفسه، وبعدين إنتي تقري وهو يعيد وراكي."}</p>
+  <div class="kgrid">${L.map((x,i)=>`<button class="ktile" data-bk="${i}"><img alt="" loading="lazy" style="width:100%;border-radius:10px;aspect-ratio:1;object-fit:cover" src="https://archive.org/services/img/${x[0]}"><b>${esc(x[1])}</b></button>`).join("")}</div>`;
+  box.querySelector(".kgrid").onclick=e=>{const b=e.target.closest("[data-bk]");if(!b)return;const x=L[+b.dataset.bk];
+   box.innerHTML=`<button class="back" id="kSt">← Story books</button><h2>${esc(x[1])}</h2><iframe src="https://archive.org/embed/${x[0]}" style="width:100%;height:68vh;border:0;border-radius:12px;background:#fff" allowfullscreen></iframe>
+   <div class="row" style="justify-content:center"><a class="b alt" target="_blank" rel="noopener" href="https://archive.org/details/${x[0]}">⤢ Full screen</a><button class="b sun" id="kDn">✅ We read it!</button></div>`;
+   $("kSt").onclick=()=>kStories(box,lv);$("kDn").onclick=()=>{kDone("stories");star(2);cheer();kStories(box,lv)}}}
 function kStory(box,lv,s){let p=0;
   const page=()=>{if(!box.isConnected)return;if(p>=s.p.length)return quiz(0);const [e,t]=s.p[p],ws=t.split(" ");
    box.innerHTML=`<button class="back" id="kSt">← Stories</button><h2>${esc(s.t)} <span class="hint">${p+1}/${s.p.length}</span></h2><div class="bigpic"><span style="font-size:90px">${e}</span></div>
