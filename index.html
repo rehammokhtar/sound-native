@@ -158,7 +158,7 @@ ol.steps{margin:6px 0 0;padding-left:22px}
 @keyframes burst{0%{transform:scale(.2);opacity:0}30%{transform:scale(1.2);opacity:1}80%{opacity:1}100%{transform:scale(1);opacity:0}}
 #upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:11;background:#10142e;color:#fff;border-radius:16px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3);max-width:min(94vw,520px)}
 @media(max-width:600px){.read{font-size:19px}.ex-t{font-size:18px}}
-.modebar{display:flex;gap:6px;margin-inline-end:10px;flex:none}.modebar button{font-weight:800;border:2px solid var(--line,#ccc)}.modebar button.on{background:var(--ink,#1b3a57);color:#fff}
+.modebar{display:flex;gap:8px;width:100%}.modebar button{flex:1;font-weight:800;font-size:16px}.modebar button[data-k]{flex:0 0 52px}.subnav{display:flex;gap:6px;flex-wrap:wrap;width:100%;padding-top:4px;border-top:1px solid rgba(255,255,255,.25)}
 </style>
 </head>
 <body>
@@ -756,7 +756,7 @@ let cur="today";
 let MODE="adults";try{MODE=localStorage.getItem("soundnative_mode")||"adults"}catch(e){}
 function go(k){cur=k;hush();document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+k));
   if(k==="kids")MODE="kids";else if(k!=="settings")MODE="adults";try{localStorage.setItem("soundnative_mode",MODE)}catch(e){}
-  $("nav").innerHTML=`<div class="modebar"><button data-mode="adults" class="${MODE==="adults"?"on":""}">👩 Adults</button><button data-mode="kids" class="${MODE==="kids"?"on":""}">🧒 Kids</button></div>`+(MODE==="kids"?"":NAV.filter(x=>x[0]!=="kids"&&x[0]!=="settings").map(([n,a])=>`<button data-k="${n}" class="${n===cur?"on":""}">${a}</button>`).join(""))+`<button data-k="settings" class="${cur==="settings"?"on":""}">⚙️</button>`;
+  $("nav").innerHTML=`<div class="modebar"><button data-mode="adults" class="${MODE==="adults"&&cur!=="settings"?"on":""}">👩 Adults</button><button data-mode="kids" class="${MODE==="kids"&&cur!=="settings"?"on":""}">🧒 Kids</button><button data-k="settings" class="${cur==="settings"?"on":""}">⚙️</button></div>`+(MODE==="kids"||cur==="settings"?"":`<div class="subnav">${NAV.filter(x=>x[0]!=="kids"&&x[0]!=="settings").map(([n,a])=>`<button data-k="${n}" class="${n===cur?"on":""}">${a}</button>`).join("")}</div>`);
   if(k==="today")renderToday();if(KIND[k]&&$(k+"-lesson").hidden)renderList(k);if(k==="review")renderReview();if(k==="kids")renderKids();if(k==="work")renderWork()}
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.mode)return go(b.dataset.mode==="kids"?"kids":"today");const k=b.dataset.k;if(KIND[k]){$(k+"-lesson").hidden=true;}go(k);window.scrollTo({top:0,behavior:"smooth"})});
 
@@ -1296,7 +1296,7 @@ function weakHTML(){const w=[];
   return `<div class="card why"><h3>🎯 Your weak spots</h3><p class="ar">دي الدروس اللي محتاجة تعيديها. دوسي على أي واحد.</p><div class="row">${w.slice(0,6).map(x=>x[1]).join("")}</div></div>`}
 
 /* ================= UPDATES & WHAT'S NEW ================= */
-const APP_VER="14";
+const APP_VER="15";
 function renderTodayExtra(){let seen="";try{seen=localStorage.getItem("soundnative_ver")||""}catch(e){}
   let h="";
   h+=S.level?`<div class="card"><b>📋 Level check (${esc(S.level.d)}):</b> Sounds ${S.level.snd}% · Linking ${S.level.lnk}% · Stress ${S.level.str}% <button class="b alt sm" data-earopen="level">Redo</button></div>`
