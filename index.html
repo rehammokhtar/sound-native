@@ -1296,7 +1296,7 @@ function weakHTML(){const w=[];
   return `<div class="card why"><h3>🎯 Your weak spots</h3><p class="ar">دي الدروس اللي محتاجة تعيديها. دوسي على أي واحد.</p><div class="row">${w.slice(0,6).map(x=>x[1]).join("")}</div></div>`}
 
 /* ================= UPDATES & WHAT'S NEW ================= */
-const APP_VER="21";
+const APP_VER="22";
 function renderTodayExtra(){let seen="";try{seen=localStorage.getItem("soundnative_ver")||""}catch(e){}
   let h="";
   h+=S.level?`<div class="card"><b>📋 Level check (${esc(S.level.d)}):</b> Sounds ${S.level.snd}% · Linking ${S.level.lnk}% · Stress ${S.level.str}% <button class="b alt sm" data-earopen="level">Redo</button></div>`
@@ -1360,8 +1360,8 @@ const kMax=lv=>lv==1?3:7;
 const kLearned=step=>KJ.slice(0,step).flatMap(s=>s.g);
 function kDecodable(step,must){const L=new Set(kLearned(step));return KWB.filter(([w])=>{const g=graph(w);return g.every(x=>L.has(x))&&(!must||g.some(x=>must.includes(x)))})}
 function kNextStep(){const k=kid(),M=kMax(k.lv);for(let i=1;i<=M;i++)if(!(k.steps||{})[i])return i;return M}
-KST[1]=[["journey","🗺️","Sound journey","رحلة الأصوات"],["words","🐾","Picture words","كلمات بالصور"],["find","👀","Find it!","دوّر عليها"],["pairs","👂","Which one?","أنهي واحدة؟"],["say","🎤","Say it!","قولها"],["phrases","💬","Talk English","كلام يومي"],["stories","📚","Stories","قصص"],["report","📊","For parents","للأهل"]];
-KST[2]=[["journey","🗺️","Sound journey","رحلة الأصوات"],["blend","🔗","Blend it","ركّب الكلمة"],["build","✏️","Spell it","اتهجّاها"],["read","📖","Read & say","اقرا وقول"],["pairs","👂","Tricky sounds","أصوات صعبة"],["tricky","⭐","Tricky words","كلمات لازم تتحفظ"],["sentences","💬","Sentences","جمل"],["phrases","🗣️","Talk English","كلام يومي"],["stories","📚","Stories","قصص"],["words","🐾","Picture words","كلمات بالصور"],["sounds","🔤","All sounds","كل الأصوات"],["report","📊","For parents","للأهل"]];
+KST[1]=[["journey","🗺️","Sound journey","رحلة الأصوات"],["words","🐾","Picture words","كلمات بالصور"],["find","👀","Find it!","دوّر عليها"],["pairs","👂","Which one?","أنهي واحدة؟"],["say","🎤","Say it!","قولها"],["phrases","💬","Talk English","كلام يومي"],["stories","📚","Stories","قصص"],["chants","🎵","Sing along","غني معانا"],["report","📊","For parents","للأهل"]];
+KST[2]=[["journey","🗺️","Sound journey","رحلة الأصوات"],["blend","🔗","Blend it","ركّب الكلمة"],["build","✏️","Spell it","اتهجّاها"],["read","📖","Read & say","اقرا وقول"],["pairs","👂","Tricky sounds","أصوات صعبة"],["tricky","⭐","Tricky words","كلمات لازم تتحفظ"],["sentences","💬","Sentences","جمل"],["phrases","🗣️","Talk English","كلام يومي"],["stories","📚","Stories","قصص"],["chants","🎵","Sing along","غني معانا"],["words","🐾","Picture words","كلمات بالصور"],["sounds","🔤","All sounds","كل الأصوات"],["report","📊","For parents","للأهل"]];
 function kTodayHTML(){const k=kid(),day=Math.floor(Date.now()/DAY),ks=Object.keys(KW),topic=ks[day%ks.length];
   return `<div class="card" style="margin-top:12px"><h3 style="margin:0">☀️ Today's 10 minutes</h3><p class="arx">خطة النهارده، بالترتيب:</p><div class="row">
   <button class="b sm" data-kgo="journey">1 · 🗺️ Step ${kNextStep()}</button><button class="b sm" data-kgo="words" data-topic="${topic}">2 · ${KWE[topic]} ${topic}</button><button class="b sm" data-kgo="stories">3 · 📚 Story</button></div></div>`}
@@ -1496,6 +1496,10 @@ function kBook(box,lv,x){let p=0,tm=0;
    if($("kMic"))$("kMic").onclick=()=>listen($("kMic"),"🎤 I read it",said=>{const hit=align(ws,said);spans.forEach((s,i)=>{s.classList.toggle("g",hit[i]);s.classList.toggle("r",!hit[i])});if(hit.filter(Boolean).length/ws.length>=.6){star(1);cheer()}else{$("kMsg").className="msg no";$("kMsg").textContent="Good try! Listen and read again 💪"}});
    if(lv==1)$("kRd").click()};
   page()}
+function kSongs(box,lv){
+  box.innerHTML=`<h2>🎵 Sing along</h2><p class="arx">كاريوكي بيانو: الكلام بينوّر مع النوتة، والبيانو بيعزف اللحن. اضغطي <b>Songs</b> فوق واختاري أغنية، وبعدين <b>Play</b>. <b>Mic</b> بيسمعك وهو بيغني معاكي ويقيّم النغمة.</p>
+  <iframe src="singalong/" allow="microphone; autoplay" style="width:100%;height:78vh;border:1px solid var(--line,#ddd);border-radius:12px;background:#fff"></iframe>
+  <p class="hint" style="text-align:center">Songline by Mew Hewitt · MIT · public-domain songs</p>`;star(1)}
 function kReport(box){const k=kid(),days=Object.keys(k.days||{}),wk=Object.entries(k.weak||{}).sort((a,b)=>b[1]-a[1]).slice(0,6),M=kMax(k.lv),passed=KJ.slice(0,M).map((s,i)=>!!(k.steps&&k.steps[i+1]));
   const st=(v,en,ar)=>`<div class="stat"><b>${v}</b><span>${en}</span><span class="arx" style="display:block;text-align:start;margin:0">${ar}</span></div>`;
   box.innerHTML=`<h2>📊 For parents: ${esc(k.n)}</h2>
