@@ -1123,12 +1123,12 @@ function kSent(box,given){const items=Array.isArray(given)?given:shuffle(KSN).sl
      if(hit.filter(Boolean).length/ws.length>=.6)win();else{$("kMsg").className="msg no";$("kMsg").textContent="Good try! Listen and read again 💪"}})};
   next()}
 
-const KSONGS=[["jamendo-534342","Twinkle, Twinkle, Little Star","⭐",1],["jamendo-475460","ABC Song","🔤",2],["jamendo-556490","The Wheels on the Bus","🚌",1],["jamendo-539256","Five Little Ducks","🦆",1],["jamendo-252484","Head, Shoulders, Knees and Toes","🧍",1],["jamendo-553234","Old MacDonald Had a Farm","🐄",1],["mickey-mouse-row-row-row-your-boat-voice-inst","Row, Row, Row Your Boat","🚣",1],["the-hokey-pokey_202604","The Hokey Pokey","🙌",2],["jamendo-563608","ABC Song with Organ","🎹",2]];
+const KSONGS=[["im-bringing-home-a-baby-bumblebee","Baby Bumblebee (karaoke)","🐝",1,1],["cartoonito-karaoke-there-where-3-in-the-bed-twinkle-twinkle-this-is-the-way-we-wash-night","Bedtime karaoke: Twinkle & more","🌙",1,1],["yt-5s.com-learning-screen-karaoke-abc-hits-06-the-alphabet-song-unused-song-1080p","Alphabet Song (karaoke)","🔤",1,1],["yt-5s.com-learning-screen-karaoke-abc-hits-06-the-alphabet-song-unused-song-1080p","Alphabet Song (karaoke)","🔤",2,1],["cedarmont-kids-down-by-the-riverside","Down by the Riverside (karaoke)","🎤",2,1],["jamendo-534342","Twinkle, Twinkle, Little Star","⭐",1],["jamendo-475460","ABC Song","🔤",2],["jamendo-556490","The Wheels on the Bus","🚌",1],["jamendo-539256","Five Little Ducks","🦆",1],["jamendo-252484","Head, Shoulders, Knees and Toes","🧍",1],["jamendo-553234","Old MacDonald Had a Farm","🐄",1],["mickey-mouse-row-row-row-your-boat-voice-inst","Row, Row, Row Your Boat","🚣",1],["the-hokey-pokey_202604","The Hokey Pokey","🙌",2],["jamendo-563608","ABC Song with Organ","🎹",2]];
 function kSongs(box,lv){const L=KSONGS.filter(x=>x[3]==lv);
-  box.innerHTML=`<h2>🎤 Sing along</h2><p class="arx">أغاني أطفال حقيقية بمزيكا. اضغطي أغنية وهتشتغل هنا جوا الأبلكيشن، واغنوا معاها.</p>
-  <div class="kgrid">${L.map((x,i)=>`<button class="ktile" data-sg="${i}"><span class="ke">${x[2]}</span><b>${esc(x[1])}</b></button>`).join("")}</div><div id="kSP"></div>`;
+  box.innerHTML=`<h2>🎤 Sing along</h2><p class="arx">أغاني أطفال حقيقية بمزيكا. اللي عليها 🎤 فيديو كاريوكي والكلام بيظهر على الشاشة. اضغطي وهتشتغل هنا جوا الأبلكيشن.</p>
+  <div class="kgrid">${L.map((x,i)=>`<button class="ktile" data-sg="${i}"><span class="ke">${x[2]}</span><b>${esc(x[1])}</b>${x[4]?"<span class=hint>🎤 karaoke</span>":""}</button>`).join("")}</div><div id="kSP"></div>`;
   box.querySelector(".kgrid").onclick=e=>{const b=e.target.closest("[data-sg]");if(!b)return;const x=L[+b.dataset.sg];hush();
-   $("kSP").innerHTML=`<div class="card"><h3>${x[2]} ${esc(x[1])}</h3><iframe src="https://archive.org/embed/${x[0]}" style="width:100%;height:200px;border:0;border-radius:12px;background:#fff"></iframe></div>`;star(1);$("kSP").scrollIntoView({behavior:"smooth"})}}
+   $("kSP").innerHTML=`<div class="card"><h3>${x[2]} ${esc(x[1])}</h3><iframe src="https://archive.org/embed/${x[0]}" allowfullscreen style="width:100%;${x[4]?"aspect-ratio:16/9":"height:200px"};border:0;border-radius:12px;background:#000"></iframe></div>`;star(1);$("kSP").scrollIntoView({behavior:"smooth"})}}
 function kChants(box,lv){const C=KC.filter(c=>lv==2||c.lv==1);let cur=0,stop=false;
   box.innerHTML=`<h2>${lv==1?"Sing along":"Chants"}</h2><p class="arx">اسمعوا السطر، وفي الوقفة قولوه بنفس الإيقاع. وصقفوا مع الكلام 👏، لأن الإيقاع ده بيعلّم الطفل يربط الكلام زي الأجانب.</p>
   <div class="chips" id="kCL">${C.map((c,i)=>`<button data-i="${i}" class="${i?"":"on"}">${c.e} ${c.t}</button>`).join("")}</div><div class="card" id="kCT"></div>`;
@@ -1311,7 +1311,7 @@ function weakHTML(){const w=[];
   return `<div class="card why"><h3>🎯 Your weak spots</h3><p class="ar">دي الدروس اللي محتاجة تعيديها. دوسي على أي واحد.</p><div class="row">${w.slice(0,6).map(x=>x[1]).join("")}</div></div>`}
 
 /* ================= UPDATES & WHAT'S NEW ================= */
-const APP_VER="9";
+const APP_VER="10";
 const NEWS=[["Kids: real picture books you can read inside the app (Internet Archive / Pratham Books)","الأطفال: كتب قصص حقيقية بتتقري جوا الأبلكيشن"],["Kids: real songs (YouTube) and free picture stories (StoryWeaver); Parents' corner moved to the Parents report","الأطفال: أغاني حقيقية وقصص ملونة مجانية، وركن الأهل بقى في صفحة للأهل بس"],["Kids: every sound is now a real recording (sss, mmm, puh…), not the phone voice","الأطفال: كل صوت بقى تسجيل حقيقي مش صوت الموبايل"],["Kids: a sound journey in 7 steps with badges, 170+ picture words, everyday phrases, 6 stories, spelling and a parents' report","الأطفال: رحلة أصوات في ٧ مراحل بشارات، وأكتر من ١٧٠ كلمة بالصور، وجمل يومية، و٦ قصص، ولعبة تهجي، وتقرير للأهل"],
  ["You: 👂 Ear gym (level check, sound training, dictation), 💼 Work English and your weak spots","إنتي: 👂 Ear gym (اختبار مستوى، وتدريب ودن، وإملاء)، و 💼 إنجليزي الشغل، ونقط ضعفك"],
  ["13 new lessons (J vs G, -s endings, NG, moving vowels, contractions, phrasal verbs…) and 7 new reading texts","١٣ درس جديد (J و G، و ‎-s، و NG، والحروف اللي بتتحرك، والاختصارات، والـ phrasal verbs…) و٧ نصوص قراية جديدة"],
