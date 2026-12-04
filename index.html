@@ -1311,7 +1311,7 @@ function weakHTML(){const w=[];
   return `<div class="card why"><h3>🎯 Your weak spots</h3><p class="ar">دي الدروس اللي محتاجة تعيديها. دوسي على أي واحد.</p><div class="row">${w.slice(0,6).map(x=>x[1]).join("")}</div></div>`}
 
 /* ================= UPDATES & WHAT'S NEW ================= */
-const APP_VER="8";
+const APP_VER="9";
 const NEWS=[["Kids: real picture books you can read inside the app (Internet Archive / Pratham Books)","الأطفال: كتب قصص حقيقية بتتقري جوا الأبلكيشن"],["Kids: real songs (YouTube) and free picture stories (StoryWeaver); Parents' corner moved to the Parents report","الأطفال: أغاني حقيقية وقصص ملونة مجانية، وركن الأهل بقى في صفحة للأهل بس"],["Kids: every sound is now a real recording (sss, mmm, puh…), not the phone voice","الأطفال: كل صوت بقى تسجيل حقيقي مش صوت الموبايل"],["Kids: a sound journey in 7 steps with badges, 170+ picture words, everyday phrases, 6 stories, spelling and a parents' report","الأطفال: رحلة أصوات في ٧ مراحل بشارات، وأكتر من ١٧٠ كلمة بالصور، وجمل يومية، و٦ قصص، ولعبة تهجي، وتقرير للأهل"],
  ["You: 👂 Ear gym (level check, sound training, dictation), 💼 Work English and your weak spots","إنتي: 👂 Ear gym (اختبار مستوى، وتدريب ودن، وإملاء)، و 💼 إنجليزي الشغل، ونقط ضعفك"],
  ["13 new lessons (J vs G, -s endings, NG, moving vowels, contractions, phrasal verbs…) and 7 new reading texts","١٣ درس جديد (J و G، و ‎-s، و NG، والحروف اللي بتتحرك، والاختصارات، والـ phrasal verbs…) و٧ نصوص قراية جديدة"],
@@ -1471,9 +1471,20 @@ function kStories(box,lv){const L=KBK.filter(x=>x[2]==lv);
   box.innerHTML=`<h2>📚 Story books</h2><p class="arx">كتب قصص ملونة حقيقية من مكتبة مجانية (Pratham Books / Internet Archive). اختاري كتاب، واقلبي الصفحات بالأسهم. ${lv==1?"كلمات قليلة في الصفحة، واقراها مع الطفل بصوت عالي.":"الطفل يقرا الصفحة بنفسه، وبعدين إنتي تقري وهو يعيد وراكي."}</p>
   <div class="kgrid">${L.map((x,i)=>`<button class="ktile" data-bk="${i}"><img alt="" loading="lazy" style="width:100%;border-radius:10px;aspect-ratio:1;object-fit:cover" src="https://archive.org/services/img/${x[0]}"><b>${esc(x[1])}</b></button>`).join("")}</div>`;
   box.querySelector(".kgrid").onclick=e=>{const b=e.target.closest("[data-bk]");if(!b)return;const x=L[+b.dataset.bk];
-   box.innerHTML=`<button class="back" id="kSt">← Story books</button><h2>${esc(x[1])}</h2><iframe src="https://archive.org/embed/${x[0]}" style="width:100%;height:68vh;border:0;border-radius:12px;background:#fff" allowfullscreen></iframe>
-   <div class="row" style="justify-content:center"><button class="b sun" id="kDn">✅ We read it!</button></div>`;
-   $("kSt").onclick=()=>kStories(box,lv);$("kDn").onclick=()=>{kDone("stories");star(2);cheer();kStories(box,lv)}}}
+   const id=x[0];let n=0,p=0,tx=[];
+   box.innerHTML=`<button class="back" id="kSt">← Story books</button><h2>${esc(x[1])} <span class="hint" id="kPg"></span></h2><div id="kBk" class="card" style="text-align:center;min-height:240px"><p class="arx">...جاري تحميل الكتاب</p></div>`;
+   $("kSt").onclick=()=>{hush();kStories(box,lv)};
+   const show=()=>{if(!box.isConnected)return;hush();$("kPg").textContent=(p+1)+"/"+n;
+    $("kBk").innerHTML=`<img id="kIm" alt="" style="max-width:100%;max-height:60vh;border-radius:10px;background:#fff" src="https://archive.org/download/${id}/page/n${p}_w800.jpg"><p class="ksent" id="kTx" style="font-size:18px">${esc((tx[p]||"").replace(/\s+/g," ").trim().slice(0,400))}</p>
+    <div class="row" style="justify-content:center"><button class="b alt" id="kPv" ${p?"":"disabled"}>◀</button><button class="b alt" id="kRd">🔊 Read to me</button>${lv==2?'<button class="b sun" id="kMic">🎤 I read it</button>':""}<button class="b" id="kNx">${p>=n-1?"✅ Done":"▶"}</button></div><p class="msg" id="kMsg"></p>`;
+    $("kIm").onerror=()=>{$("kIm").replaceWith(Object.assign(document.createElement("p"),{className:"arx",textContent:"الصورة مش بتتحمل. اتأكدي من النت."}))};
+    $("kPv").onclick=()=>{p--;show()};$("kNx").onclick=()=>{if(p>=n-1){kDone("stories");star(2);cheer();kStories(box,lv)}else{p++;show()}};
+    const t=(tx[p]||"").replace(/\s+/g," ").trim();$("kRd").onclick=()=>t?say(t,.8):toast("مفيش نص للصفحة دي");
+    if($("kMic"))$("kMic").onclick=()=>listen($("kMic"),"🎤 I read it",said=>{const ws=t.split(" ").filter(Boolean),hit=align(ws,said);if(ws.length&&hit.filter(Boolean).length/ws.length>=.6){star(1);cheer()}else{$("kMsg").className="msg no";$("kMsg").textContent="Good try! Listen and read again 💪"}})};
+   fetch("https://archive.org/metadata/"+id).then(r=>r.json()).then(d=>{n=+(d.metadata.imagecount||(d.files.find(f=>f.name.endsWith("_page_numbers.json"))?0:0))||0;
+    if(!n){const sc=d.files.find(f=>f.name.endsWith("_scandata.xml"));return fetch("https://archive.org/download/"+id+"/"+sc.name).then(r=>r.text()).then(t=>{n=(t.match(/<page /g)||[]).length})}})
+   .then(()=>fetch("https://archive.org/download/"+id+"/"+id+"_djvu.txt").then(r=>r.text()).then(t=>{tx=t.split("\f")}).catch(()=>{}))
+   .then(()=>{if(!n)throw 0;show()}).catch(()=>{$("kBk").innerHTML=`<iframe src="https://archive.org/embed/${id}" style="width:100%;height:60vh;border:0;border-radius:12px;background:#fff"></iframe>`})}}
 function kStory(box,lv,s){let p=0;
   const page=()=>{if(!box.isConnected)return;if(p>=s.p.length)return quiz(0);const [e,t]=s.p[p],ws=t.split(" ");
    box.innerHTML=`<button class="back" id="kSt">← Stories</button><h2>${esc(s.t)} <span class="hint">${p+1}/${s.p.length}</span></h2><div class="bigpic"><span style="font-size:90px">${e}</span></div>
